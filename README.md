@@ -5,7 +5,7 @@
 ![Dependencies: Zero](https://img.shields.io/badge/dependencies-zero%20(stdlib%20only)-brightgreen)
 ![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
 
-**Zero-dependency Python CLI and library to verify live global internet censorship data, classify DPI midboxes locally, check circumvention reachability, verify Sentinel webhook signatures, and audit VPN gateway health.**
+**Zero-dependency Python CLI and library to verify Voidly's multi-source global censorship observatory (Voidly first-party & community probes corroborated with OONI, CensoredPlanet, and IODA), classify 14 DPI midboxes locally, check circumvention reachability, verify Sentinel HMAC webhooks, and audit VPN gateway health.**
 
 No API key. No third-party packages. Pure Python 3.10+ standard library.
 
@@ -13,9 +13,14 @@ No API key. No third-party packages. Pure Python 3.10+ standard library.
 
 ## Why this exists
 
-Most VPN and "internet freedom" tools ask you to trust marketing claims and screenshots.
+Most VPNs and "internet freedom" dashboards ask you to trust marketing screenshots.
 
-`voidly-verify` talks directly to the open, public [Voidly Observatory API](https://voidly.ai/censorship-index) (`CC-BY-4.0` rolling 7-day OONI measurements across 130 countries, 14 peer-reviewed DPI vendor fingerprints, 30-day circumvention probe leaderboards, and live 15-second VPN control-plane health) and gives security engineers, journalists, researchers, and AI agents **verifiable, reproducible terminal output** — including honest caveats and per-country freshness clocks.
+`voidly-verify` queries the public [Voidly Observatory API](https://voidly.ai/censorship-index) directly and gives security engineers, journalists, researchers, and AI agents **verifiable, reproducible terminal output** across four independent telemetry layers:
+
+- **Voidly Probes (`voidly_probes`)** — Voidly's own first-party & community active measurement network (`2,433+` country-days, catching `1,900+` country-days where OONI did not fire)
+- **Cross-Source Corroboration** — Voidly Probes corroborated with OONI, CensoredPlanet, and IODA (`54.4%` confirmed censorship corroboration across `20,497` country-days and `1,792` distinct ISP/ASN networks)
+- **Voidly Global Censorship Index (`CC-BY-4.0`)** — 130 countries (`11.8M` rolling 7-day baseline measurements with per-country `ingestionAsOf` freshness clocks)
+- **Live VPN Control-Plane Health** — 15 global Voidly Secure VPN regions with 15-second freshness verification
 
 ---
 
@@ -35,16 +40,23 @@ PYTHONPATH=src python3 -m voidly_verify audit
 
 ---
 
-## 6 Real Commands You Can Run Right Now
+## 7 Commands You Can Run Right Now
 
-### 1. Full Live Observatory & Gateway Audit
-Checks live worker health, Sentinel manifest, 15-region VPN control-plane freshness, Global Censorship Index partition invariants, DPI fingerprint regex validity, and evasion leaderboard schema in one command:
+### 1. Full Live 8-Endpoint Observatory & Gateway Audit
+Checks live worker health, Sentinel manifest, 15-region VPN control-plane freshness, 4-source corroboration (`voidly_probes` + OONI + CensoredPlanet + IODA), ISP/ASN network depth, Global Censorship Index partition invariants, DPI fingerprint regex validity, and evasion leaderboard schema in one command:
 
 ```bash
 voidly-verify audit
 ```
 
-### 2. Inspect a Country's Live Censorship, DPI Midboxes & Circumvention Telemetry
+### 2. Inspect Voidly First-Party Probes & 4-Source Corroboration
+```bash
+voidly-verify sources
+voidly-verify sources --json
+```
+Shows per-source country-day detections (`voidly_probes`, `ooni`, `censoredplanet`, `ioda`), unique detections caught by Voidly's own probe network where OONI did not fire, multi-source corroboration rates, and distinct ISP/ASN network depth.
+
+### 3. Inspect a Country's Live Censorship, Network Depth, DPI Midboxes & Evasion Telemetry
 ```bash
 voidly-verify country RU
 voidly-verify country CN --json
@@ -52,10 +64,11 @@ voidly-verify country CN --json
 
 Combines:
 - Rolling 7-day Empirical-Bayes censorship score, rank, blocked categories, and per-country `ingestionAsOf` freshness stamp
+- Distinct ISP/ASN measurement depth (`923` networks in RU, `200` in IN, `63` in IR, `40` in CN, etc.)
 - Publicly documented state & commercial DPI midboxes deployed in that country (with academic citations)
 - Live 30-day circumvention tool reachability rates (`n_total_probes`, `confidence`, `verdict`)
 
-### 3. Local Weighted DPI Midbox Classifier
+### 4. Local Weighted DPI Midbox Classifier (Live or Offline)
 List all 14 live state & commercial DPI rules (`Russia TSPU`, `China GFW`, `Iran ARIA DPI`, `Turkey BTK DPI`, `FortiGate`, `Netsweeper`, `Blue Coat / Symantec ProxySG`, `Cisco Web Security`, `Palo Alto Networks`, etc.) or score your own network blocking observation locally using Voidly's open rubric:
 
 ```bash
@@ -65,19 +78,19 @@ voidly-verify dpi --country RU --method tcp-reset --signal block --text x.com
 
 Works **100% offline** too by passing `--catalog path/to/dpi-fingerprints.json`.
 
-### 4. Circumvention Reachability Leaderboard
+### 5. Circumvention Reachability Leaderboard
 ```bash
 voidly-verify evasion --top 15
 voidly-verify evasion --country RU
 ```
 
-### 5. Live VPN Control-Plane Availability & Freshness
+### 6. Live VPN Control-Plane Availability & Freshness
 ```bash
 voidly-verify vpn
 ```
 Verifies live region availability against the response's `observed_at` timestamp and `fresh_for_seconds` TTL (exits non-zero on degraded or stale feeds for clean CI/monitoring integration).
 
-### 6. Cryptographic Sentinel HMAC Verification & Tamper-Evident Snapshots
+### 7. Cryptographic Sentinel HMAC Verification & Tamper-Evident Snapshots
 Verify raw webhook POST bodies against `X-Voidly-Signature: sha256=<hex>` in constant time (`hmac.compare_digest`):
 
 ```bash
@@ -85,7 +98,7 @@ export VOIDLY_HMAC_SECRET="your-subscriber-secret"
 voidly-verify hmac --payload alert.json --signature "sha256=..."
 ```
 
-Archive a tamper-evident canonical SHA-256 snapshot of the global internet today and diff it cleanly tomorrow:
+Archive a tamper-evident canonical SHA-256 snapshot of the observatory today and diff it cleanly tomorrow:
 
 ```bash
 voidly-verify snapshot -o day1.json
@@ -103,10 +116,13 @@ from voidly_verify import (
     VoidlyClient,
     score_dpi_observation,
     verify_sentinel_signature,
-    verify_vpn_availability,
+    verify_source_agreement,
 )
 
 client = VoidlyClient()
+sources = verify_source_agreement(client.source_agreement())
+print(sources.summary)
+
 catalog = client.dpi_fingerprints()
 match = score_dpi_observation(
     catalog["fingerprints"],
@@ -123,9 +139,10 @@ print(match["winner"]["vendor"], match["winner"]["score"])
 ## Honest Measurement Discipline
 
 `voidly-verify` deliberately preserves Voidly's measurement caveats rather than hiding them:
+- **Source separation is explicit:** Voidly Observatory fuses Voidly's own first-party & community probes (`voidly_probes`) with OONI, CensoredPlanet, and IODA across `/v1/atlas/source-agreement`, `/v1/atlas/evasion/*`, and `/v1/measurement/network-depth`, while `/v1/censorship-index` explicitly documents its rolling 7-day OONI baseline.
 - **Per-country `ingestionAsOf`** is an ingestion timestamp, not proof of real-time observation across every ASN.
-- **`unmeasured` is NOT `free`.** Countries with zero OONI measurements are partitioned separately.
-- **Synthetic probes can differ from real user traffic.** DPI midboxes can allow measurement probes while throttling or blocking real clients, and domain-fronting tools can be underestimated by static bootstrap checks.
+- **`unmeasured` is NOT `free`.** Countries with zero measurements are partitioned separately.
+- **Synthetic probes can differ from real user traffic.** DPI midboxes can allow measurement probes while throttling or blocking real clients.
 - **DPI priors are probabilistic signals**, not courtroom proof of a specific ISP appliance without packet-level confirmation.
 
 ---
@@ -140,7 +157,7 @@ All unit tests run 100% offline with zero network calls and strict warning check
 
 ---
 
-## Built with Open Telemetry from Voidly
+## Powered by Voidly Observatory
 
 - **Live Global Censorship Index:** [voidly.ai/censorship-index](https://voidly.ai/censorship-index)
 - **Voidly Secure VPN (15 global regions, post-quantum-ready):** [voidly.ai/pricing](https://voidly.ai/pricing?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify#vpn)

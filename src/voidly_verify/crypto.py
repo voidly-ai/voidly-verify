@@ -81,6 +81,8 @@ def build_snapshot_receipt(
     censorship_index: Mapping[str, Any] | None = None,
     dpi_fingerprints: Mapping[str, Any] | None = None,
     evasion_leaderboard: Mapping[str, Any] | None = None,
+    source_agreement: Mapping[str, Any] | None = None,
+    network_depth: Mapping[str, Any] | None = None,
     captured_at_utc: str | None = None,
 ) -> dict[str, Any]:
     """Bundle live Voidly observatory payloads into a tamper-evident SHA-256 snapshot."""
@@ -93,6 +95,8 @@ def build_snapshot_receipt(
         ("censorship_index", censorship_index),
         ("dpi_fingerprints", dpi_fingerprints),
         ("evasion_leaderboard", evasion_leaderboard),
+        ("source_agreement", source_agreement),
+        ("network_depth", network_depth),
     ):
         if payload is not None:
             sections[name] = payload

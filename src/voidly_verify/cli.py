@@ -25,7 +25,9 @@ from .verify import (
     verify_dpi_catalog,
     verify_evasion_leaderboard,
     verify_health,
+    verify_network_depth,
     verify_sentinel_manifest,
+    verify_source_agreement,
     verify_vpn_availability,
 )
 
@@ -43,6 +45,8 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         (client.health, verify_health),
         (client.sentinel_manifest, verify_sentinel_manifest),
         (client.vpn_availability, verify_vpn_availability),
+        (client.source_agreement, verify_source_agreement),
+        (client.network_depth, verify_network_depth),
         (client.censorship_index, verify_censorship_index),
         (client.dpi_fingerprints, verify_dpi_catalog),
         (client.evasion_leaderboard, verify_evasion_leaderboard),
@@ -83,11 +87,21 @@ def _cmd_country(args: argparse.Namespace) -> int:
     ci = client.censorship_index()
     dpi = client.dpi_fingerprints()
     try:
+        nd = client.network_depth()
+    except VoidlyClientError:
+        nd = None
+    try:
         ev = client.evasion_country(cc)
     except VoidlyClientError:
         ev = None
 
-    dossier = lookup_country_dossier(cc, censorship_index=ci, dpi_catalog=dpi, evasion_country=ev)
+    dossier = lookup_country_dossier(
+        cc,
+        censorship_index=ci,
+        dpi_catalog=dpi,
+        evasion_country=ev,
+        network_depth=nd,
+    )
     if args.json:
         _emit_json(dossier)
         return 0 if dossier["censorship_index"] is not None else 1
@@ -109,6 +123,12 @@ def _cmd_country(args: argparse.Namespace) -> int:
     )
     blocked = entry.get("blocked") or []
     print(f"  Observed Blocked Categories: {', '.join(blocked) if blocked else 'none listed'}")
+    depth = dossier.get("network_depth")
+    if depth:
+        print(
+            f"  Network Measurement Depth:   {depth.get('distinct_networks')} distinct ISP/ASN networks "
+            f"({depth.get('depth_band')}, {depth.get('evidence_rows', 0):,} evidence rows)"
+        )
 
     print("\nDocumented DPI Midbox Priors:")
     if dossier["dpi_priors"]:
@@ -233,6 +253,52 @@ def _cmd_evasion(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sources(args: argparse.Namespace) -> int:
+    client = VoidlyClient(base_url=args.base_url, timeout=args.timeout)
+    sa = client.source_agreement()
+    nd = client.network_depth()
+    res_sa = verify_source_agreement(sa)
+    res_nd = verify_network_depth(nd)
+    if args.json:
+        _emit_json(
+            {
+                "ok": res_sa.ok and res_nd.ok,
+                "source_agreement": res_sa.to_dict(),
+                "network_depth": res_nd.to_dict(),
+            }
+        )
+        return 0 if (res_sa.ok and res_nd.ok) else 1
+
+    print(f"Voidly Multi-Source Observatory Corroboration ({sa.get('window_days')}d window)")
+    print("-" * 72)
+    print(
+        f"  Country-days tracked:          {sa.get('n_country_days_total', 0):,} "
+        f"(2+ source overlap: {sa.get('n_country_days_with_2plus_sources', 0):,})"
+    )
+    corrob = float(sa.get("confirmed_corroboration_rate") or 0.0) * 100.0
+    print(
+        f"  Confirmed corroboration (2+):  {corrob:.1f}% "
+        f"({sa.get('n_confirmed_corroborated_by_2plus', 0):,} / {sa.get('n_country_days_with_confirmed_censorship', 0):,})"
+    )
+    print(f"  Network depth:                 {res_nd.summary}")
+    print("\nPer-Source Coverage (Voidly First-Party Probes + Corroborating Feeds):")
+    marginals = sa.get("per_source_marginals") or {}
+    for src in sa.get("sources") or []:
+        info = marginals.get(src) or {}
+        label = "voidly_probes (Voidly + Community)" if src == "voidly_probes" else src
+        print(
+            f"  - {label:36s} {int(info.get('n_present', 0)):6,d} country-days "
+            f"({float(info.get('rate', 0.0))*100:5.1f}%)"
+        )
+    pair = (sa.get("pairwise_kappa") or {}).get("ooni|voidly_probes") or {}
+    if pair:
+        print(
+            f"\n  Unique Voidly Probe Detections: {int(pair.get('n_b_only', 0)):,} country-days "
+            f"caught by voidly_probes where OONI did not fire (+{int(pair.get('n_both_present', 0)):,} corroborated)."
+        )
+    return 0 if (res_sa.ok and res_nd.ok) else 1
+
+
 def _cmd_vpn(args: argparse.Namespace) -> int:
     client = VoidlyClient(base_url=args.base_url, timeout=args.timeout)
     vpn = client.vpn_availability()
@@ -280,6 +346,8 @@ def _cmd_snapshot(args: argparse.Namespace) -> int:
         censorship_index=client.censorship_index(),
         dpi_fingerprints=client.dpi_fingerprints(),
         evasion_leaderboard=client.evasion_leaderboard(),
+        source_agreement=client.source_agreement(),
+        network_depth=client.network_depth(),
     )
     out_path = Path(args.output)
     out_path.write_text(json.dumps(snap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -358,8 +426,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_audit = sub.add_parser("audit", parents=[sub_common], help="Run full live 6-endpoint health, freshness & schema audit")
+    p_audit = sub.add_parser("audit", parents=[sub_common], help="Run full live 8-endpoint health, freshness, source & schema audit")
     p_audit.set_defaults(func=_cmd_audit)
+
+    p_sources = sub.add_parser("sources", parents=[sub_common], help="Inspect Voidly first-party probes (voidly_probes), 4-source corroboration & network depth")
+    p_sources.set_defaults(func=_cmd_sources)
 
     p_country = sub.add_parser("country", parents=[sub_common], help="Inspect live censorship, DPI priors, and evasion telemetry for a country")
     p_country.add_argument("code", help="2-letter ISO country code (e.g. RU, CN, IR, TR, US)")

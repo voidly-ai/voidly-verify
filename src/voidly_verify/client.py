@@ -10,7 +10,7 @@ from typing import Any
 
 DEFAULT_BASE_URL = "https://api.voidly.ai"
 DEFAULT_TIMEOUT_SECONDS = 15.0
-USER_AGENT = "voidly-verify/0.1.0 (+https://github.com/EmperorMew/voidly-verify)"
+USER_AGENT = "voidly-verify/0.2.0 (+https://github.com/EmperorMew/voidly-verify)"
 
 
 class VoidlyClientError(RuntimeError):
@@ -116,3 +116,9 @@ class VoidlyClient:
         if len(cc) != 2 or not cc.isalpha():
             raise ValueError(f"country_code must be a 2-letter ISO code, got: {country_code!r}")
         return self.get_json(f"/v1/atlas/evasion/{cc}")
+
+    def source_agreement(self) -> dict[str, Any]:
+        return self.get_json("/v1/atlas/source-agreement")
+
+    def network_depth(self) -> dict[str, Any]:
+        return self.get_json("/v1/measurement/network-depth")

@@ -287,18 +287,84 @@ def verify_sentinel_manifest(payload: Mapping[str, Any]) -> CheckResult:
     )
 
 
+def verify_source_agreement(payload: Mapping[str, Any]) -> CheckResult:
+    schema = payload.get("schema")
+    sources = payload.get("sources") or []
+    marginals = payload.get("per_source_marginals") or {}
+    vp = marginals.get("voidly_probes") or {}
+    vp_days = int(vp.get("n_present", 0))
+    corrob = payload.get("confirmed_corroboration_rate")
+    ok = (
+        schema == "voidly-cross-source-agreement/v1"
+        and bool(payload.get("ok", True))
+        and "voidly_probes" in sources
+        and vp_days > 0
+    )
+    corrob_pct = f"{float(corrob) * 100:.1f}%" if isinstance(corrob, (int, float)) else "n/a"
+    return CheckResult(
+        name="source_agreement",
+        ok=ok,
+        summary=(
+            f"{len(sources)} sources ({', '.join(sources)}): "
+            f"voidly_probes={vp_days:,} country-days, {corrob_pct} multi-source corroboration"
+        ),
+        details={
+            "schema": schema,
+            "sources": list(sources),
+            "window_days": payload.get("window_days"),
+            "n_country_days_total": payload.get("n_country_days_total"),
+            "n_country_days_with_2plus_sources": payload.get("n_country_days_with_2plus_sources"),
+            "confirmed_corroboration_rate": corrob,
+            "per_source_marginals": dict(marginals),
+            "pairwise_kappa": payload.get("pairwise_kappa") or {},
+            "honest_caveats": payload.get("honest_caveats") or [],
+        },
+    )
+
+
+def verify_network_depth(payload: Mapping[str, Any]) -> CheckResult:
+    countries = payload.get("countries")
+    if not isinstance(countries, list) or not countries:
+        return CheckResult(
+            name="network_depth",
+            ok=False,
+            summary="Missing or empty countries list in /v1/measurement/network-depth",
+        )
+    total_nets = sum(int(c.get("distinct_networks", 0)) for c in countries)
+    total_rows = sum(int(c.get("evidence_rows", 0)) for c in countries)
+    deep_count = sum(1 for c in countries if c.get("depth_band") == "deep")
+    ok = total_nets > 0 and total_rows > 0
+    return CheckResult(
+        name="network_depth",
+        ok=ok,
+        summary=f"{total_nets:,} distinct ISP/ASN networks across {len(countries)} countries ({deep_count} deep, {total_rows:,} evidence rows)",
+        details={
+            "country_count": len(countries),
+            "deep_countries": deep_count,
+            "total_distinct_networks": total_nets,
+            "total_evidence_rows": total_rows,
+            "bands": payload.get("bands") or {},
+        },
+    )
+
+
 def lookup_country_dossier(
     country_code: str,
     *,
     censorship_index: Mapping[str, Any],
     dpi_catalog: Mapping[str, Any],
     evasion_country: Mapping[str, Any] | None = None,
+    network_depth: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Assemble a verified country dossier from public Voidly observatory feeds."""
     cc = country_code.strip().upper()
     countries = censorship_index.get("countries") or []
     entry = next(
         (c for c in countries if str(c.get("code", "")).upper() == cc),
+        None,
+    )
+    depth_entry = next(
+        (c for c in ((network_depth or {}).get("countries") or []) if str(c.get("country_code", "")).upper() == cc),
         None,
     )
     dpi_priors = [
@@ -317,9 +383,11 @@ def lookup_country_dossier(
         "country_code": cc,
         "dataset_version": censorship_index.get("dataset_version"),
         "censorship_index": entry,
+        "network_depth": depth_entry,
         "dpi_priors": dpi_priors,
         "evasion": evasion_country,
         "honest_notes": [
+            "Voidly Observatory combines Voidly's first-party & community probe network (voidly_probes) with OONI, CensoredPlanet, and IODA; /v1/censorship-index uses the rolling 7-day OONI baseline.",
             "Per-country ingestionAsOf is the ingestion stamp, not a real-time measurement clock.",
             "Zero measurements ('unmeasured') is NOT equivalent to 'free'.",
             "DPI priors reflect publicly documented deployments and are not proof of active blocking on every ISP.",

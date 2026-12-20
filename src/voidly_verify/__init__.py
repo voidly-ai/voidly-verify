@@ -18,11 +18,13 @@ from .verify import (
     verify_dpi_catalog,
     verify_evasion_leaderboard,
     verify_health,
+    verify_network_depth,
     verify_sentinel_manifest,
+    verify_source_agreement,
     verify_vpn_availability,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "DEFAULT_BASE_URL",
@@ -42,8 +44,10 @@ __all__ = [
     "verify_dpi_catalog",
     "verify_evasion_leaderboard",
     "verify_health",
+    "verify_network_depth",
     "verify_sentinel_manifest",
     "verify_sentinel_signature",
     "verify_snapshot_receipt",
+    "verify_source_agreement",
     "verify_vpn_availability",
 ]

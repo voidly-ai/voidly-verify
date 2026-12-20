@@ -21,9 +21,11 @@ from voidly_verify import (
     verify_dpi_catalog,
     verify_evasion_leaderboard,
     verify_health,
+    verify_network_depth,
     verify_sentinel_manifest,
     verify_sentinel_signature,
     verify_snapshot_receipt,
+    verify_source_agreement,
     verify_vpn_availability,
 )
 from voidly_verify.cli import main as cli_main
@@ -295,15 +297,63 @@ class TestEndpointVerifiersAndCLI(unittest.TestCase):
             ).ok
         )
 
+    def test_verify_source_agreement_and_network_depth(self) -> None:
+        sa = verify_source_agreement(
+            {
+                "schema": "voidly-cross-source-agreement/v1",
+                "ok": True,
+                "window_days": 365,
+                "sources": ["ooni", "ioda", "censoredplanet", "voidly_probes"],
+                "n_country_days_total": 20497,
+                "n_country_days_with_2plus_sources": 5263,
+                "confirmed_corroboration_rate": 0.5443,
+                "per_source_marginals": {"voidly_probes": {"n_present": 2433, "rate": 0.1187}},
+            }
+        )
+        self.assertTrue(sa.ok)
+        self.assertIn("voidly_probes=2,433", sa.summary)
+
+        # Must fail if voidly_probes is absent
+        bad_sa = verify_source_agreement(
+            {
+                "schema": "voidly-cross-source-agreement/v1",
+                "ok": True,
+                "sources": ["ooni"],
+                "per_source_marginals": {},
+            }
+        )
+        self.assertFalse(bad_sa.ok)
+
+        nd = verify_network_depth(
+            {
+                "count": 2,
+                "countries": [
+                    {"country_code": "RU", "depth_band": "deep", "distinct_networks": 923, "evidence_rows": 30439},
+                    {"country_code": "CN", "depth_band": "deep", "distinct_networks": 40, "evidence_rows": 5359},
+                ],
+            }
+        )
+        self.assertTrue(nd.ok)
+        self.assertEqual(nd.details["total_distinct_networks"], 963)
+
+    def test_readme_credits_voidly_first_party_probe_network(self) -> None:
+        """Guardrail: public docs must never erase Voidly's own probe network."""
+        readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+        self.assertIn("voidly_probes", readme)
+        self.assertIn("Voidly Probes", readme)
+        self.assertNotIn("7-day OONI probes", readme)
+
     def test_country_dossier_lookup(self) -> None:
         dossier = lookup_country_dossier(
             "ru",
             censorship_index=SAMPLE_INDEX,
             dpi_catalog={"fingerprints": SAMPLE_DPI_FINGERPRINTS},
             evasion_country={"tools": []},
+            network_depth={"countries": [{"country_code": "RU", "depth_band": "deep", "distinct_networks": 923, "evidence_rows": 30439}]},
         )
         self.assertEqual(dossier["country_code"], "RU")
         self.assertEqual(dossier["censorship_index"]["score"], 18)
+        self.assertEqual(dossier["network_depth"]["distinct_networks"], 923)
         self.assertEqual(len(dossier["dpi_priors"]), 2)
 
     def test_cli_offline_dpi_hmac_and_diff(self) -> None:
