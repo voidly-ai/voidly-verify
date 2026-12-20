@@ -10,7 +10,7 @@ from typing import Any
 
 DEFAULT_BASE_URL = "https://api.voidly.ai"
 DEFAULT_TIMEOUT_SECONDS = 15.0
-USER_AGENT = "voidly-verify/0.2.0 (+https://github.com/EmperorMew/voidly-verify)"
+USER_AGENT = "voidly-verify/0.2.0 (+https://github.com/voidly-ai/voidly-verify)"
 
 
 class VoidlyClientError(RuntimeError):

@@ -1,6 +1,6 @@
 # `voidly-verify`
 
-[![CI](https://github.com/EmperorMew/voidly-verify/actions/workflows/ci.yml/badge.svg)](https://github.com/EmperorMew/voidly-verify/actions/workflows/ci.yml)
+[![CI](https://github.com/voidly-ai/voidly-verify/actions/workflows/ci.yml/badge.svg)](https://github.com/voidly-ai/voidly-verify/actions/workflows/ci.yml)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Dependencies: Zero](https://img.shields.io/badge/dependencies-zero%20(stdlib%20only)-brightgreen)
 ![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
@@ -27,7 +27,7 @@ Most VPNs and "internet freedom" dashboards ask you to trust marketing screensho
 ## Quick Start
 
 ```bash
-git clone https://github.com/EmperorMew/voidly-verify.git
+git clone https://github.com/voidly-ai/voidly-verify.git
 cd voidly-verify
 pip install --no-deps -e .
 ```

@@ -42,8 +42,8 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/EmperorMew/voidly-verify"
-Repository = "https://github.com/EmperorMew/voidly-verify"
+Homepage = "https://github.com/voidly-ai/voidly-verify"
+Repository = "https://github.com/voidly-ai/voidly-verify"
 "Voidly Observatory" = "https://voidly.ai/censorship-index"
 "Voidly VPN" = "https://voidly.ai/pricing?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify#vpn"
 
