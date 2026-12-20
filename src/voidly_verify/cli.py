@@ -1,0 +1,412 @@
+"""Command-line interface for voidly-verify."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any, Sequence
+
+from . import __version__
+from .client import DEFAULT_BASE_URL, VoidlyClient, VoidlyClientError
+from .crypto import (
+    build_snapshot_receipt,
+    diff_snapshots,
+    verify_sentinel_signature,
+    verify_snapshot_receipt,
+)
+from .dpi import score_dpi_observation
+from .verify import (
+    CheckResult,
+    lookup_country_dossier,
+    verify_censorship_index,
+    verify_dpi_catalog,
+    verify_evasion_leaderboard,
+    verify_health,
+    verify_sentinel_manifest,
+    verify_vpn_availability,
+)
+
+VOIDLY_VPN_UTM = "https://voidly.ai/pricing?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify#vpn"
+
+
+def _emit_json(data: Any) -> None:
+    print(json.dumps(data, indent=2, ensure_ascii=False))
+
+
+def _cmd_audit(args: argparse.Namespace) -> int:
+    client = VoidlyClient(base_url=args.base_url, timeout=args.timeout)
+    checks = []
+    for fn, verifier in (
+        (client.health, verify_health),
+        (client.sentinel_manifest, verify_sentinel_manifest),
+        (client.vpn_availability, verify_vpn_availability),
+        (client.censorship_index, verify_censorship_index),
+        (client.dpi_fingerprints, verify_dpi_catalog),
+        (client.evasion_leaderboard, verify_evasion_leaderboard),
+    ):
+        try:
+            payload = fn()
+            checks.append(verifier(payload))
+        except VoidlyClientError as exc:
+            checks.append(
+                CheckResult(
+                    name=fn.__name__,
+                    ok=False,
+                    summary=str(exc),
+                )
+            )
+
+    all_ok = all(c.ok for c in checks)
+    if args.json:
+        _emit_json({"ok": all_ok, "base_url": client.base_url, "checks": [c.to_dict() for c in checks]})
+        return 0 if all_ok else 1
+
+    print(f"Voidly Live Observatory Audit ({client.base_url})")
+    print("-" * 72)
+    for c in checks:
+        badge = "PASS" if c.ok else "FAIL"
+        print(f"  [{badge}] {c.name:20s} {c.summary}")
+        for w in c.warnings:
+            print(f"         note: {w}")
+    print("-" * 72)
+    print(f"Result: {'ALL CHECKS PASSED' if all_ok else 'ONE OR MORE CHECKS FAILED'}")
+    print(f"Need VPN protection backed by this telemetry? {VOIDLY_VPN_UTM}")
+    return 0 if all_ok else 1
+
+
+def _cmd_country(args: argparse.Namespace) -> int:
+    client = VoidlyClient(base_url=args.base_url, timeout=args.timeout)
+    cc = args.code.strip().upper()
+    ci = client.censorship_index()
+    dpi = client.dpi_fingerprints()
+    try:
+        ev = client.evasion_country(cc)
+    except VoidlyClientError:
+        ev = None
+
+    dossier = lookup_country_dossier(cc, censorship_index=ci, dpi_catalog=dpi, evasion_country=ev)
+    if args.json:
+        _emit_json(dossier)
+        return 0 if dossier["censorship_index"] is not None else 1
+
+    entry = dossier["censorship_index"]
+    if entry is None:
+        print(f"Country code '{cc}' not found in Voidly Global Censorship Index.", file=sys.stderr)
+        return 1
+
+    print(f"Country Dossier: {entry.get('country')} ({cc}) — Voidly Index {dossier['dataset_version']}")
+    print("-" * 72)
+    print(
+        f"  Rank: #{entry.get('rank')} | Score: {entry.get('score')}/100 ({entry.get('level')}) | "
+        f"Trend: {entry.get('trend')} | 7d Samples: {entry.get('samples', 0):,}"
+    )
+    print(
+        f"  Per-Country ingestionAsOf: {entry.get('ingestionAsOf')} | "
+        f"Low Confidence: {entry.get('lowConfidence')}"
+    )
+    blocked = entry.get("blocked") or []
+    print(f"  Observed Blocked Categories: {', '.join(blocked) if blocked else 'none listed'}")
+
+    print("\nDocumented DPI Midbox Priors:")
+    if dossier["dpi_priors"]:
+        for p in dossier["dpi_priors"]:
+            print(f"  - {p['vendor']} ({p['category']}, floor={p['confidence_floor']}) [{p['public_source']}]")
+    else:
+        print("  - None listed in current public DPI fingerprint catalog.")
+
+    print("\nCircumvention Tool Reachability (30d probe telemetry):")
+    tools = (ev or {}).get("tools") or []
+    if tools:
+        for t in tools:
+            rate = float(t.get("success_rate", 0.0)) * 100.0
+            print(
+                f"  - {t.get('tool_name', t.get('tool_slug')):34s} "
+                f"{rate:5.1f}% ({t.get('verdict')}, n={t.get('n_total_probes')}, conf={t.get('confidence')})"
+            )
+    else:
+        print("  - No 30-day evasion probe rows published for this country.")
+
+    print("\nHonest Caveats:")
+    for note in dossier["honest_notes"]:
+        print(f"  * {note}")
+    return 0
+
+
+def _cmd_dpi(args: argparse.Namespace) -> int:
+    if args.catalog:
+        catalog = json.loads(Path(args.catalog).read_text(encoding="utf-8"))
+    else:
+        client = VoidlyClient(base_url=args.base_url, timeout=args.timeout)
+        catalog = client.dpi_fingerprints()
+
+    fingerprints = catalog.get("fingerprints") or []
+    has_query = any([args.country, args.signal, args.method, args.text])
+
+    if not has_query:
+        if args.json:
+            _emit_json(catalog)
+            return 0
+        print(f"Voidly Public DPI Fingerprint Catalog ({len(fingerprints)} rules, {catalog.get('version')})")
+        print("-" * 72)
+        for fp in fingerprints:
+            priors = ",".join(fp.get("country_prior") or [])
+            print(
+                f"  {fp.get('vendor_slug'):24s} | {fp.get('vendor'):32s} | "
+                f"floor={fp.get('confidence_floor')} | priors={priors}"
+            )
+        return 0
+
+    result = score_dpi_observation(
+        fingerprints,
+        country=args.country,
+        signal_type=args.signal,
+        blocking_method=args.method,
+        text=args.text,
+    )
+    if args.json:
+        _emit_json(result)
+        return 0
+
+    print("Local DPI Fingerprint Match (Voidly Weighted Rubric)")
+    print("-" * 72)
+    winner = result["winner"]
+    if winner:
+        print(
+            f"  MATCH: {winner['vendor']} ({winner['vendor_slug']}) — "
+            f"score {winner['score']:.2f} >= floor {winner['confidence_floor']:.2f}"
+        )
+        print(f"  Category: {winner['category']}")
+        print(f"  Component Hits: {winner['hits']}")
+        if winner.get("public_source"):
+            print(f"  Source: {winner['public_source']}")
+        if winner.get("what_it_is"):
+            print(f"  Notes: {winner['what_it_is']}")
+    else:
+        print("  NO MATCH above confidence_floor.")
+    if len(result["candidates"]) > 1:
+        print("\nOther non-zero candidates:")
+        for c in result["candidates"][1:6]:
+            print(
+                f"  - {c['vendor']:30s} score={c['score']:.2f} "
+                f"(floor={c['confidence_floor']:.2f}, matched={c['matched']})"
+            )
+    return 0
+
+
+def _cmd_evasion(args: argparse.Namespace) -> int:
+    client = VoidlyClient(base_url=args.base_url, timeout=args.timeout)
+    if args.country:
+        data = client.evasion_country(args.country)
+        if args.json:
+            _emit_json(data)
+            return 0
+        print(f"Circumvention Reachability — {data.get('country_code')} ({data.get('lookback_days')}d lookback)")
+        print("-" * 72)
+        for t in data.get("tools") or []:
+            rate = float(t.get("success_rate", 0.0)) * 100.0
+            print(
+                f"  {t.get('tool_name', t.get('tool_slug')):34s} "
+                f"{rate:5.1f}% | {t.get('verdict'):8s} | probes={t.get('n_total_probes'):5d} | conf={t.get('confidence')}"
+            )
+        return 0
+
+    lb = client.evasion_leaderboard()
+    rows = (lb.get("leaderboard") or [])[: args.top]
+    if args.json:
+        _emit_json({**lb, "leaderboard": rows})
+        return 0
+
+    print(f"Voidly Evasion Leaderboard (Top {len(rows)} of {lb.get('n_countries')} countries, {lb.get('lookback_days')}d)")
+    print("-" * 72)
+    for row in rows:
+        best = row.get("best_tool") or {}
+        worst = row.get("worst_tool") or {}
+        flag = " [LOW-CONF]" if row.get("low_confidence_only") else ""
+        print(
+            f"  {row.get('country_code'):3s} | best: {best.get('tool_name', '?'):16s} "
+            f"{float(best.get('success_rate', 0.0))*100:5.1f}% (n={best.get('n_total_probes', 0):4d}) | "
+            f"worst: {worst.get('tool_name', '?'):14s} {float(worst.get('success_rate', 0.0))*100:5.1f}%{flag}"
+        )
+    return 0
+
+
+def _cmd_vpn(args: argparse.Namespace) -> int:
+    client = VoidlyClient(base_url=args.base_url, timeout=args.timeout)
+    vpn = client.vpn_availability()
+    res = verify_vpn_availability(vpn)
+    if args.json:
+        _emit_json(res.to_dict())
+        return 0 if res.ok else 1
+
+    print(f"Voidly Secure VPN Live Availability — {res.summary}")
+    print(f"Observed: {res.details['observed_at']} (fresh TTL: {res.details['fresh_for_seconds']}s)")
+    print("-" * 72)
+    for r in res.details["regions"]:
+        print(f"  [{r.get('status', '?').upper():9s}] {r.get('id'):15s} {r.get('city')}, {r.get('country')}")
+    print("-" * 72)
+    print(f"Plans & live status: {VOIDLY_VPN_UTM}")
+    return 0 if res.ok else 1
+
+
+def _cmd_hmac(args: argparse.Namespace) -> int:
+    secret = args.secret if args.secret else os.environ.get(args.secret_env, "")
+    if not secret:
+        print(
+            f"Error: provide a secret via --secret-env {args.secret_env or 'VOIDLY_HMAC_SECRET'} or --secret.",
+            file=sys.stderr,
+        )
+        return 2
+    payload_bytes = Path(args.payload).read_bytes()
+    result = verify_sentinel_signature(payload_bytes, args.signature, secret)
+    if args.json:
+        _emit_json(result)
+    else:
+        status = "VALID" if result["valid"] else f"INVALID ({result['reason']})"
+        print(f"Sentinel HMAC-SHA256 Signature: {status}")
+        if "payload_sha256" in result:
+            print(f"Payload SHA-256 ({result['payload_bytes']} bytes): {result['payload_sha256']}")
+    return 0 if result["valid"] else 1
+
+
+def _cmd_snapshot(args: argparse.Namespace) -> int:
+    client = VoidlyClient(base_url=args.base_url, timeout=args.timeout)
+    snap = build_snapshot_receipt(
+        base_url=client.base_url,
+        health=client.health(),
+        vpn_availability=client.vpn_availability(),
+        censorship_index=client.censorship_index(),
+        dpi_fingerprints=client.dpi_fingerprints(),
+        evasion_leaderboard=client.evasion_leaderboard(),
+    )
+    out_path = Path(args.output)
+    out_path.write_text(json.dumps(snap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if args.json:
+        _emit_json({"output": str(out_path), "captured_at_utc": snap["captured_at_utc"], "receipt_sha256": snap["receipt_sha256"]})
+    else:
+        print(f"Saved tamper-evident Voidly snapshot -> {out_path}")
+        print(f"Captured UTC:   {snap['captured_at_utc']}")
+        print(f"Receipt SHA256: {snap['receipt_sha256']}")
+    return 0
+
+
+def _cmd_diff(args: argparse.Namespace) -> int:
+    before = json.loads(Path(args.before).read_text(encoding="utf-8"))
+    after = json.loads(Path(args.after).read_text(encoding="utf-8"))
+    if args.verify_only:
+        v_a = verify_snapshot_receipt(before)
+        v_b = verify_snapshot_receipt(after)
+        ok = v_a["valid"] and v_b["valid"]
+        _emit_json({"ok": ok, "before": v_a, "after": v_b})
+        return 0 if ok else 1
+
+    diff = diff_snapshots(before, after, min_score_delta=args.min_score_delta)
+    if args.json:
+        _emit_json(diff)
+        return 0
+
+    print("Voidly Snapshot Diff (both SHA-256 receipts verified)")
+    print(f"  Before: {diff['before']['captured_at_utc']} ({diff['before']['receipt_sha256'][:16]}...)")
+    print(f"  After:  {diff['after']['captured_at_utc']} ({diff['after']['receipt_sha256'][:16]}...)")
+    print("-" * 72)
+    print(f"  Censorship shifts: {len(diff['censorship_changes'])}")
+    for c in diff["censorship_changes"][:15]:
+        print(
+            f"    - {c['code']} ({c.get('country', '?')}): "
+            f"score {c.get('score_before')} -> {c.get('score_after')} "
+            f"(newly_blocked={c.get('newly_blocked', [])}, unblocked={c.get('unblocked', [])})"
+        )
+    print(f"  DPI catalog changes: +{len(diff['dpi_catalog_changes']['added'])} / -{len(diff['dpi_catalog_changes']['removed'])}")
+    print(f"  VPN region changes:  {len(diff['vpn_region_changes'])}")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    sub_common = argparse.ArgumentParser(add_help=False)
+    sub_common.add_argument(
+        "--json",
+        dest="json",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="Emit machine-readable JSON output",
+    )
+    sub_common.add_argument(
+        "--base-url",
+        dest="base_url",
+        default=argparse.SUPPRESS,
+        help="Voidly API base URL (default: https://api.voidly.ai)",
+    )
+    sub_common.add_argument(
+        "--timeout",
+        dest="timeout",
+        type=float,
+        default=argparse.SUPPRESS,
+        help="HTTP timeout in seconds (default: 15)",
+    )
+
+    parser = argparse.ArgumentParser(
+        prog="voidly-verify",
+        description="Zero-dependency CLI to inspect & verify live global censorship, DPI midboxes, circumvention reachability, Sentinel webhooks, and Voidly VPN availability.",
+        epilog=f"Open telemetry by Voidly Research · VPN plans: {VOIDLY_VPN_UTM}",
+    )
+    parser.add_argument("--version", action="version", version=f"voidly-verify {__version__}")
+    parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="Voidly API base URL (default: https://api.voidly.ai)")
+    parser.add_argument("--timeout", type=float, default=15.0, help="HTTP timeout in seconds (default: 15)")
+    parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON output")
+
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_audit = sub.add_parser("audit", parents=[sub_common], help="Run full live 6-endpoint health, freshness & schema audit")
+    p_audit.set_defaults(func=_cmd_audit)
+
+    p_country = sub.add_parser("country", parents=[sub_common], help="Inspect live censorship, DPI priors, and evasion telemetry for a country")
+    p_country.add_argument("code", help="2-letter ISO country code (e.g. RU, CN, IR, TR, US)")
+    p_country.set_defaults(func=_cmd_country)
+
+    p_dpi = sub.add_parser("dpi", parents=[sub_common], help="List live DPI vendor fingerprints or match an observation locally")
+    p_dpi.add_argument("--country", help="2-letter ISO country code (e.g. RU, CN, IR)")
+    p_dpi.add_argument("--method", help="Blocking method tag (e.g. tcp-reset, tcp-timeout, dns-blocking)")
+    p_dpi.add_argument("--signal", help="Signal type (e.g. block, interference, http-blocking-tcp-reset)")
+    p_dpi.add_argument("--text", help="Observed domain, SNI, or upstream claim text (e.g. x.com)")
+    p_dpi.add_argument("--catalog", help="Optional path to offline DPI fingerprints JSON file")
+    p_dpi.set_defaults(func=_cmd_dpi)
+
+    p_ev = sub.add_parser("evasion", parents=[sub_common], help="Inspect live 30-day circumvention tool reachability leaderboard")
+    p_ev.add_argument("--country", help="Optional 2-letter ISO country code for per-tool breakdown")
+    p_ev.add_argument("--top", type=int, default=15, help="Rows to display for global leaderboard (default: 15)")
+    p_ev.set_defaults(func=_cmd_evasion)
+
+    p_vpn = sub.add_parser("vpn", parents=[sub_common], help="Verify live Voidly Secure VPN region availability and freshness")
+    p_vpn.set_defaults(func=_cmd_vpn)
+
+    p_hmac = sub.add_parser("hmac", parents=[sub_common], help="Verify a Voidly Sentinel X-Voidly-Signature HMAC-SHA256 webhook")
+    p_hmac.add_argument("--payload", required=True, help="Path to raw webhook request body file")
+    p_hmac.add_argument("--signature", required=True, help="X-Voidly-Signature header value (sha256=<hex>)")
+    p_hmac.add_argument("--secret-env", default="VOIDLY_HMAC_SECRET", help="Environment variable holding HMAC secret")
+    p_hmac.add_argument("--secret", help="Direct secret string (prefer --secret-env in production)")
+    p_hmac.set_defaults(func=_cmd_hmac)
+
+    p_snap = sub.add_parser("snapshot", parents=[sub_common], help="Capture a tamper-evident SHA-256 snapshot of live public observatory data")
+    p_snap.add_argument("-o", "--output", required=True, help="Output JSON snapshot file path")
+    p_snap.set_defaults(func=_cmd_snapshot)
+
+    p_diff = sub.add_parser("diff", parents=[sub_common], help="Verify two SHA-256 snapshots offline and diff censorship, DPI & VPN changes")
+    p_diff.add_argument("before", help="Earlier snapshot JSON path")
+    p_diff.add_argument("after", help="Later snapshot JSON path")
+    p_diff.add_argument("--min-score-delta", type=int, default=1, help="Minimum score change to report (default: 1)")
+    p_diff.add_argument("--verify-only", action="store_true", help="Only verify SHA-256 receipt integrity")
+    p_diff.set_defaults(func=_cmd_diff)
+
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return int(args.func(args))
+    except (VoidlyClientError, ValueError, FileNotFoundError, json.JSONDecodeError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2

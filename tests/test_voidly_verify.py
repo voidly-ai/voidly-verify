@@ -1,0 +1,377 @@
+"""Offline deterministic tests for voidly-verify (zero network calls)."""
+
+from __future__ import annotations
+
+import datetime as dt
+import io
+import json
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+from voidly_verify import (
+    VoidlyClient,
+    build_snapshot_receipt,
+    diff_snapshots,
+    lookup_country_dossier,
+    score_dpi_observation,
+    sign_sentinel_payload,
+    verify_censorship_index,
+    verify_dpi_catalog,
+    verify_evasion_leaderboard,
+    verify_health,
+    verify_sentinel_manifest,
+    verify_sentinel_signature,
+    verify_snapshot_receipt,
+    verify_vpn_availability,
+)
+from voidly_verify.cli import main as cli_main
+
+SAMPLE_DPI_FINGERPRINTS = [
+    {
+        "vendor": "Russia TSPU",
+        "vendor_slug": "russia-tspu",
+        "category": "state-deployed-dpi",
+        "confidence_floor": 0.55,
+        "country_prior": ["RU"],
+        "signal_type_in": ["block", "http-blocking-tcp-reset"],
+        "blocking_method_in": ["tcp-reset", "tcp-timeout"],
+        "upstream_claim_regex": r"(twitter|x\.com|signal|tor)",
+        "weights": {
+            "country_prior_hit": 0.4,
+            "signal_type_hit": 0.2,
+            "blocking_method_hit": 0.2,
+            "regex_hit": 0.2,
+        },
+        "public_source": "arXiv:2203.04534",
+        "what_it_is": "State-mandated ISP DPI midbox.",
+    },
+    {
+        "vendor": "Generic Appliance A",
+        "vendor_slug": "appliance-a",
+        "category": "commercial-dpi-appliance",
+        "confidence_floor": 0.55,
+        "country_prior": ["RU", "AE"],
+        "signal_type_in": ["block"],
+        "blocking_method_in": ["tcp-reset"],
+        "upstream_claim_regex": r"(other-domain)",
+        "weights": {
+            "country_prior_hit": 0.6,
+            "signal_type_hit": 0.2,
+            "blocking_method_hit": 0.2,
+            "regex_hit": 0.2,
+        },
+        "public_source": "Public report",
+        "what_it_is": "Commercial DPI appliance.",
+    },
+]
+
+SAMPLE_HEALTH = {
+    "status": "healthy",
+    "timestamp": "2026-12-20T17:45:00Z",
+    "services": {"ml": {"status": "healthy", "code": 200}, "data": {"status": "healthy", "code": 200}},
+    "worker": {"version": "2.0.0", "version_id": "abc-123"},
+}
+
+SAMPLE_VPN = {
+    "schema": "voidly-vpn-availability/v1",
+    "observed_at": "2026-12-20T17:45:00Z",
+    "fresh_for_seconds": 15,
+    "scope": "node-control-health",
+    "status": "available",
+    "regions": [
+        {"id": "eu-west-1", "city": "Frankfurt", "country": "Germany", "status": "available"},
+        {"id": "us-east-1", "city": "New York", "country": "United States", "status": "available"},
+    ],
+}
+
+SAMPLE_INDEX = {
+    "dataset_version": "2026.12.20",
+    "dataAsOf": "2026-12-20T16:30:00Z",
+    "dataAgeHours": 1.2,
+    "dataStale": False,
+    "scoring": {"scoringVersion": "2026.10-eb-k10-w7"},
+    "metadata": {"totalCountries": 2, "totalSamples": 50000},
+    "summary": {
+        "severeCount": 0,
+        "highCount": 1,
+        "mediumCount": 0,
+        "lowCount": 1,
+        "freeCount": 0,
+        "unmeasuredCount": 0,
+    },
+    "countries": [
+        {
+            "rank": 1,
+            "country": "China",
+            "code": "CN",
+            "score": 55,
+            "level": "high",
+            "trend": "stable",
+            "samples": 40000,
+            "ingestionAsOf": "2026-12-20T16:30:00Z",
+            "blocked": ["Signal", "Tor"],
+            "lowConfidence": False,
+        },
+        {
+            "rank": 2,
+            "country": "Russia",
+            "code": "RU",
+            "score": 18,
+            "level": "low",
+            "trend": "stable",
+            "samples": 10000,
+            "ingestionAsOf": "2026-12-20T16:30:00Z",
+            "blocked": ["Tor"],
+            "lowConfidence": False,
+        },
+    ],
+}
+
+
+class TestDPIFingerprintScoring(unittest.TestCase):
+    def test_exact_weighted_match(self) -> None:
+        res = score_dpi_observation(
+            SAMPLE_DPI_FINGERPRINTS,
+            country="ru",
+            signal_type="block",
+            blocking_method="tcp-reset",
+            text="https://x.com/test",
+        )
+        self.assertIsNotNone(res["winner"])
+        self.assertEqual(res["winner"]["vendor_slug"], "russia-tspu")
+        self.assertAlmostEqual(res["winner"]["score"], 1.0)
+        self.assertTrue(res["winner"]["matched"])
+        self.assertEqual(
+            set(res["winner"]["hits"].keys()),
+            {"country_prior_hit", "signal_type_hit", "blocking_method_hit", "regex_hit"},
+        )
+
+    def test_tie_break_prefers_regex_specificity(self) -> None:
+        # Both score 0.60, but russia-tspu has a regex_hit while appliance-a only has country_prior.
+        res = score_dpi_observation(
+            SAMPLE_DPI_FINGERPRINTS,
+            country="RU",
+            text="x.com",
+        )
+        self.assertEqual(res["winner"]["vendor_slug"], "russia-tspu")
+        self.assertAlmostEqual(res["winner"]["score"], 0.6)
+
+    def test_below_confidence_floor_returns_no_winner(self) -> None:
+        res = score_dpi_observation(
+            SAMPLE_DPI_FINGERPRINTS,
+            country="US",
+            blocking_method="tcp-reset",
+        )
+        self.assertIsNone(res["winner"])
+        self.assertEqual(res["matched_count"], 0)
+        self.assertGreater(len(res["candidates"]), 0)
+
+
+class TestSentinelHMACAndSnapshots(unittest.TestCase):
+    def test_hmac_sign_and_verify_roundtrip(self) -> None:
+        payload = b'{"schema":"voidly-sentinel-alert/v1","country":"IR","risk":0.82}'
+        secret = "test-webhook-secret-key"
+        sig = sign_sentinel_payload(payload, secret)
+        self.assertTrue(sig.startswith("sha256="))
+
+        ok = verify_sentinel_signature(payload, sig, secret)
+        self.assertTrue(ok["valid"])
+        self.assertEqual(ok["reason"], "ok")
+
+        # Tampered single byte MUST fail
+        bad = verify_sentinel_signature(payload + b" ", sig, secret)
+        self.assertFalse(bad["valid"])
+        self.assertEqual(bad["reason"], "signature_mismatch")
+
+        # Malformed header / empty secret MUST fail cleanly
+        self.assertFalse(verify_sentinel_signature(payload, "md5=deadbeef", secret)["valid"])
+        self.assertFalse(verify_sentinel_signature(payload, sig, "")["valid"])
+
+    def test_snapshot_receipt_verify_and_tamper_detection(self) -> None:
+        snap = build_snapshot_receipt(
+            base_url="https://api.voidly.ai",
+            health=SAMPLE_HEALTH,
+            vpn_availability=SAMPLE_VPN,
+            censorship_index=SAMPLE_INDEX,
+            dpi_fingerprints={"schema": "voidly-dpi-fingerprints/v1", "n_fingerprints": 2, "fingerprints": SAMPLE_DPI_FINGERPRINTS},
+            captured_at_utc="2026-12-20T17:45:00Z",
+        )
+        check = verify_snapshot_receipt(snap)
+        self.assertTrue(check["valid"])
+        self.assertEqual(check["errors"], [])
+
+        # Tamper with nested score -> MUST fail both section and receipt SHA-256
+        tampered = json.loads(json.dumps(snap))
+        tampered["sections"]["censorship_index"]["countries"][0]["score"] = 99
+        bad = verify_snapshot_receipt(tampered)
+        self.assertFalse(bad["valid"])
+        self.assertIn("section_digest_mismatch:censorship_index", bad["errors"])
+        self.assertIn("receipt_sha256_mismatch", bad["errors"])
+
+    def test_snapshot_diff_detects_country_dpi_and_vpn_shifts(self) -> None:
+        snap1 = build_snapshot_receipt(
+            base_url="https://api.voidly.ai",
+            vpn_availability=SAMPLE_VPN,
+            censorship_index=SAMPLE_INDEX,
+            dpi_fingerprints={"fingerprints": SAMPLE_DPI_FINGERPRINTS[:1]},
+            captured_at_utc="2026-12-19T12:00:00Z",
+        )
+        idx2 = json.loads(json.dumps(SAMPLE_INDEX))
+        idx2["countries"][1]["score"] = 31
+        idx2["countries"][1]["level"] = "medium"
+        idx2["countries"][1]["blocked"].append("Signal")
+
+        vpn2 = json.loads(json.dumps(SAMPLE_VPN))
+        vpn2["regions"][1]["status"] = "degraded"
+
+        snap2 = build_snapshot_receipt(
+            base_url="https://api.voidly.ai",
+            vpn_availability=vpn2,
+            censorship_index=idx2,
+            dpi_fingerprints={"fingerprints": SAMPLE_DPI_FINGERPRINTS},
+            captured_at_utc="2026-12-20T12:00:00Z",
+        )
+
+        diff = diff_snapshots(snap1, snap2)
+        self.assertEqual(len(diff["censorship_changes"]), 1)
+        ru = diff["censorship_changes"][0]
+        self.assertEqual(ru["code"], "RU")
+        self.assertEqual(ru["score_delta"], 13)
+        self.assertEqual(ru["newly_blocked"], ["Signal"])
+        self.assertEqual(diff["dpi_catalog_changes"]["added"], ["appliance-a"])
+        self.assertEqual(diff["vpn_region_changes"], [{"region_id": "us-east-1", "before": "available", "after": "degraded"}])
+
+
+class TestEndpointVerifiersAndCLI(unittest.TestCase):
+    def test_client_rejects_remote_plaintext_http(self) -> None:
+        with self.assertRaises(ValueError):
+            VoidlyClient(base_url="http://api.voidly.ai")
+        c = VoidlyClient(base_url="http://127.0.0.1:8787")
+        self.assertEqual(c.base_url, "http://127.0.0.1:8787")
+
+    def test_verify_health_and_vpn_freshness(self) -> None:
+        self.assertTrue(verify_health(SAMPLE_HEALTH).ok)
+        now = dt.datetime(2026, 12, 20, 17, 45, 5, tzinfo=dt.timezone.utc)
+        fresh = verify_vpn_availability(SAMPLE_VPN, now_utc=now)
+        self.assertTrue(fresh.ok)
+        self.assertEqual(fresh.details["available_regions"], 2)
+
+        stale_now = dt.datetime(2026, 12, 20, 18, 10, 0, tzinfo=dt.timezone.utc)
+        stale = verify_vpn_availability(SAMPLE_VPN, now_utc=stale_now)
+        self.assertFalse(stale.ok)
+
+    def test_verify_censorship_index_dpi_evasion_manifest(self) -> None:
+        self.assertTrue(verify_censorship_index(SAMPLE_INDEX).ok)
+        self.assertTrue(
+            verify_dpi_catalog(
+                {
+                    "schema": "voidly-dpi-fingerprints/v1",
+                    "version": "v1.0",
+                    "n_fingerprints": 2,
+                    "vendor_categories": ["state-deployed-dpi"],
+                    "fingerprints": SAMPLE_DPI_FINGERPRINTS,
+                }
+            ).ok
+        )
+        self.assertTrue(
+            verify_evasion_leaderboard(
+                {
+                    "schema": "voidly-evasion-leaderboard/v1",
+                    "n_countries": 1,
+                    "lookback_days": 30,
+                    "leaderboard": [{"country_code": "RU"}],
+                }
+            ).ok
+        )
+        self.assertTrue(
+            verify_sentinel_manifest(
+                {
+                    "alert_payload_schema": "voidly-sentinel-alert/v1",
+                    "alert_signature_scheme": "HMAC-SHA256 over POST body",
+                    "endpoints": [{"path": "/v1/sentinel/global_heatmap"}],
+                }
+            ).ok
+        )
+
+    def test_country_dossier_lookup(self) -> None:
+        dossier = lookup_country_dossier(
+            "ru",
+            censorship_index=SAMPLE_INDEX,
+            dpi_catalog={"fingerprints": SAMPLE_DPI_FINGERPRINTS},
+            evasion_country={"tools": []},
+        )
+        self.assertEqual(dossier["country_code"], "RU")
+        self.assertEqual(dossier["censorship_index"]["score"], 18)
+        self.assertEqual(len(dossier["dpi_priors"]), 2)
+
+    def test_cli_offline_dpi_hmac_and_diff(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            cat = tdir / "dpi.json"
+            cat.write_text(json.dumps({"fingerprints": SAMPLE_DPI_FINGERPRINTS}), encoding="utf-8")
+
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = cli_main(
+                    [
+                        "dpi",
+                        "--catalog",
+                        str(cat),
+                        "--country",
+                        "RU",
+                        "--method",
+                        "tcp-reset",
+                        "--signal",
+                        "block",
+                        "--text",
+                        "x.com",
+                        "--json",
+                    ]
+                )
+            self.assertEqual(rc, 0)
+            parsed = json.loads(buf.getvalue())
+            self.assertEqual(parsed["winner"]["vendor_slug"], "russia-tspu")
+
+            payload_path = tdir / "alert.json"
+            raw_alert = b'{"country":"RU","risk":0.71}'
+            payload_path.write_bytes(raw_alert)
+            sig = sign_sentinel_payload(raw_alert, "unit-secret")
+
+            buf2 = io.StringIO()
+            with redirect_stdout(buf2):
+                rc2 = cli_main(
+                    [
+                        "hmac",
+                        "--payload",
+                        str(payload_path),
+                        "--signature",
+                        sig,
+                        "--secret",
+                        "unit-secret",
+                        "--json",
+                    ]
+                )
+            self.assertEqual(rc2, 0)
+            self.assertTrue(json.loads(buf2.getvalue())["valid"])
+
+            s1 = tdir / "s1.json"
+            s2 = tdir / "s2.json"
+            snap = build_snapshot_receipt(
+                base_url="https://api.voidly.ai",
+                vpn_availability=SAMPLE_VPN,
+                censorship_index=SAMPLE_INDEX,
+                captured_at_utc="2026-12-20T17:00:00Z",
+            )
+            s1.write_text(json.dumps(snap), encoding="utf-8")
+            s2.write_text(json.dumps(snap), encoding="utf-8")
+            buf3 = io.StringIO()
+            with redirect_stdout(buf3):
+                rc3 = cli_main(["diff", str(s1), str(s2), "--json"])
+            self.assertEqual(rc3, 0)
+            self.assertEqual(json.loads(buf3.getvalue())["censorship_changes"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
