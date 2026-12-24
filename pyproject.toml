@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "voidly-verify"
-version = "0.2.3"
+version = "0.2.4"
 description = "Zero-dependency CLI and Python library to verify Voidly's multi-source censorship observatory (Voidly Probes + OONI + CensoredPlanet + IODA), DPI midbox fingerprints, circumvention reachability, Sentinel HMAC alerts, and VPN gateway health."
 readme = "README.md"
 license = { text = "MIT" }

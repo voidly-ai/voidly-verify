@@ -266,6 +266,57 @@ class TestEndpointVerifiersAndCLI(unittest.TestCase):
         stale = verify_vpn_availability(SAMPLE_VPN, now_utc=stale_now)
         self.assertFalse(stale.ok)
 
+    def test_verify_vpn_availability_tolerates_degraded_fleet_unless_strict(self) -> None:
+        now = dt.datetime(2026, 12, 20, 17, 45, 5, tzinfo=dt.timezone.utc)
+        degraded = json.loads(json.dumps(SAMPLE_VPN))
+        degraded["status"] = "degraded"
+        degraded["regions"][1]["status"] = "degraded"
+
+        relaxed = verify_vpn_availability(degraded, now_utc=now)
+        self.assertTrue(relaxed.ok)
+        self.assertEqual(relaxed.details["available_regions"], 1)
+        self.assertEqual(relaxed.details["unavailable_regions"], ["us-east-1"])
+        self.assertTrue(any("us-east-1" in w for w in relaxed.warnings))
+
+        strict = verify_vpn_availability(degraded, now_utc=now, strict=True)
+        self.assertFalse(strict.ok)
+        self.assertTrue(strict.details["strict"])
+
+        # A hard outage status is never tolerated, even without --strict.
+        down = json.loads(json.dumps(SAMPLE_VPN))
+        down["status"] = "unavailable"
+        self.assertFalse(verify_vpn_availability(down, now_utc=now).ok)
+
+        # Zero available regions fails.
+        none_avail = json.loads(json.dumps(SAMPLE_VPN))
+        none_avail["status"] = "degraded"
+        for r in none_avail["regions"]:
+            r["status"] = "degraded"
+        self.assertFalse(verify_vpn_availability(none_avail, now_utc=now).ok)
+
+    def test_cli_vpn_strict_flag_exit_codes(self) -> None:
+        from voidly_verify import cli
+
+        degraded = json.loads(json.dumps(SAMPLE_VPN))
+        degraded["status"] = "degraded"
+        degraded["regions"][1]["status"] = "degraded"
+        degraded["observed_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        class _StubClient:
+            def __init__(self, **kwargs):
+                pass
+
+            def vpn_availability(self):
+                return degraded
+
+        orig = cli.VoidlyClient
+        cli.VoidlyClient = _StubClient
+        try:
+            self.assertEqual(cli.main(["vpn"]), 0)
+            self.assertEqual(cli.main(["vpn", "--strict"]), 1)
+        finally:
+            cli.VoidlyClient = orig
+
     def test_verify_censorship_index_dpi_evasion_manifest(self) -> None:
         self.assertTrue(verify_censorship_index(SAMPLE_INDEX).ok)
         self.assertTrue(

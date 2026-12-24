@@ -48,7 +48,7 @@ Or pin the exact release straight from GitHub:
 pip install --no-deps git+https://github.com/voidly-ai/voidly-verify.git
 ```
 
-Prebuilt wheel / sdist are attached to every [Release](https://github.com/voidly-ai/voidly-verify/releases) for offline installs (`pip install --no-deps voidly_verify-0.2.3-py3-none-any.whl`).
+Prebuilt wheel / sdist are attached to every [Release](https://github.com/voidly-ai/voidly-verify/releases) for offline installs (`pip install --no-deps voidly_verify-0.2.4-py3-none-any.whl`).
 
 Or run directly with zero installation:
 
@@ -108,7 +108,7 @@ voidly-verify evasion --country RU
 ```bash
 voidly-verify vpn
 ```
-Verifies live region availability against the response's `observed_at` timestamp and `fresh_for_seconds` TTL (exits non-zero on degraded or stale feeds for clean CI/monitoring integration).
+Verifies live region availability against the response's `observed_at` timestamp and `fresh_for_seconds` TTL. Exits non-zero on a stale feed, an `unavailable` status, or zero available regions; a `degraded` fleet passes with explicit warnings, and `--strict` restores the all-regions-available gate for clean CI/monitoring integration.
 
 ### 7. Cryptographic Sentinel HMAC Verification & Tamper-Evident Snapshots
 Verify raw webhook POST bodies against `X-Voidly-Signature: sha256=<hex>` in constant time (`hmac.compare_digest`):

@@ -67,11 +67,15 @@ def verify_health(payload: Mapping[str, Any]) -> CheckResult:
     )
 
 
+VPN_OK_STATUSES = ("available", "degraded")
+
+
 def verify_vpn_availability(
     payload: Mapping[str, Any],
     *,
     now_utc: _dt.datetime | None = None,
     max_clock_skew_seconds: float = 300.0,
+    strict: bool = False,
 ) -> CheckResult:
     schema = payload.get("schema")
     status = payload.get("status")
@@ -107,18 +111,37 @@ def verify_vpn_availability(
 
     available = [r for r in regions if isinstance(r, Mapping) and r.get("status") == "available"]
     unavailable = [r for r in regions if not isinstance(r, Mapping) or r.get("status") != "available"]
+    unavailable_ids = [
+        (r.get("id") if isinstance(r, Mapping) else None) or "unknown" for r in unavailable
+    ]
 
+    # The live fleet endpoint is node-control-health: a single node restart legitimately
+    # reports `status: degraded` with N-1/M regions still serving. Treat that as healthy
+    # with warnings by default; `strict=True` restores the all-regions-available gate.
+    for rid in unavailable_ids:
+        warnings.append(f"region not available: {rid}")
+    if unavailable and not strict:
+        warnings.append(
+            f"{len(unavailable)}/{len(regions)} regions not available (degraded fleet; pass --strict to fail on this)"
+        )
+
+    status_ok = status in VPN_OK_STATUSES
+    all_regions_ok = len(unavailable) == 0
     ok = (
         schema == "voidly-vpn-availability/v1"
-        and status == "available"
+        and status_ok
         and len(available) > 0
-        and len(unavailable) == 0
         and freshness_ok
+        and (all_regions_ok or not strict)
     )
     return CheckResult(
         name="vpn_availability",
         ok=ok,
-        summary=f"{len(available)}/{len(regions)} regions available (scope={payload.get('scope')}, status={status})",
+        summary=(
+            f"{len(available)}/{len(regions)} regions available "
+            f"(scope={payload.get('scope')}, status={status}"
+            f"{', strict' if strict else ''})"
+        ),
         details={
             "schema": schema,
             "status": status,
@@ -128,6 +151,8 @@ def verify_vpn_availability(
             "age_seconds": round(age_seconds, 2) if age_seconds is not None else None,
             "available_regions": len(available),
             "total_regions": len(regions),
+            "unavailable_regions": unavailable_ids,
+            "strict": strict,
             "regions": list(regions),
         },
         warnings=warnings,

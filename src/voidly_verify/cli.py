@@ -335,7 +335,7 @@ def _cmd_sources(args: argparse.Namespace) -> int:
 def _cmd_vpn(args: argparse.Namespace) -> int:
     client = VoidlyClient(base_url=args.base_url, timeout=args.timeout)
     vpn = client.vpn_availability()
-    res = verify_vpn_availability(vpn)
+    res = verify_vpn_availability(vpn, strict=bool(getattr(args, "strict", False)))
     if args.json:
         _emit_json(res.to_dict())
         return 0 if res.ok else 1
@@ -346,6 +346,9 @@ def _cmd_vpn(args: argparse.Namespace) -> int:
     for r in res.details["regions"]:
         print(f"  [{r.get('status', '?').upper():9s}] {r.get('id'):15s} {r.get('city')}, {r.get('country')}")
     print("-" * 72)
+    for w in res.warnings:
+        print(f"  note: {w}")
+    print(f"Result: {'OK' if res.ok else 'FAILED'}")
     _print_pro_cta()
     return 0 if res.ok else 1
 
@@ -483,6 +486,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_ev.set_defaults(func=_cmd_evasion)
 
     p_vpn = sub.add_parser("vpn", parents=[sub_common], help="Verify live Voidly Secure VPN region availability and freshness")
+    p_vpn.add_argument(
+        "--strict",
+        action="store_true",
+        help="Fail unless every region reports status=available (default: degraded fleet passes with warnings)",
+    )
     p_vpn.set_defaults(func=_cmd_vpn)
 
     p_hmac = sub.add_parser("hmac", parents=[sub_common], help="Verify a Voidly Sentinel X-Voidly-Signature HMAC-SHA256 webhook")
