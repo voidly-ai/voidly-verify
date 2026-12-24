@@ -32,10 +32,37 @@ from .verify import (
 )
 
 VOIDLY_VPN_UTM = "https://voidly.ai/pricing?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify#vpn"
+CTA_OPT_OUT_ENV = "VOIDLY_VERIFY_NO_CTA"
+PRO_CTA_LINE = (
+    "Voidly Secure VPN — post-quantum desktop client, 2-hop routing, cancel anytime: "
+    f"{VOIDLY_VPN_UTM}"
+)
 
 
 def _emit_json(data: Any) -> None:
     print(json.dumps(data, indent=2, ensure_ascii=False))
+
+
+def _stdout_is_interactive() -> bool:
+    isatty = getattr(sys.stdout, "isatty", None)
+    try:
+        return bool(isatty and isatty())
+    except ValueError:  # closed stream
+        return False
+
+
+def _print_pro_cta() -> None:
+    """Print one quiet footer line pointing to Voidly plans.
+
+    Human terminals only: skipped for --json output, whenever stdout is
+    redirected (pipes, CI logs, cron mail), and when VOIDLY_VERIFY_NO_CTA is set.
+    """
+    if os.environ.get(CTA_OPT_OUT_ENV, "").strip() not in ("", "0"):
+        return
+    if not _stdout_is_interactive():
+        return
+    print("")
+    print(PRO_CTA_LINE)
 
 
 def _cmd_audit(args: argparse.Namespace) -> int:
@@ -77,7 +104,7 @@ def _cmd_audit(args: argparse.Namespace) -> int:
             print(f"         note: {w}")
     print("-" * 72)
     print(f"Result: {'ALL CHECKS PASSED' if all_ok else 'ONE OR MORE CHECKS FAILED'}")
-    print(f"Need VPN protection backed by this telemetry? {VOIDLY_VPN_UTM}")
+    _print_pro_cta()
     return 0 if all_ok else 1
 
 
@@ -152,6 +179,7 @@ def _cmd_country(args: argparse.Namespace) -> int:
     print("\nHonest Caveats:")
     for note in dossier["honest_notes"]:
         print(f"  * {note}")
+    _print_pro_cta()
     return 0
 
 
@@ -177,6 +205,7 @@ def _cmd_dpi(args: argparse.Namespace) -> int:
                 f"  {fp.get('vendor_slug'):24s} | {fp.get('vendor'):32s} | "
                 f"floor={fp.get('confidence_floor')} | priors={priors}"
             )
+        _print_pro_cta()
         return 0
 
     result = score_dpi_observation(
@@ -213,6 +242,7 @@ def _cmd_dpi(args: argparse.Namespace) -> int:
                 f"  - {c['vendor']:30s} score={c['score']:.2f} "
                 f"(floor={c['confidence_floor']:.2f}, matched={c['matched']})"
             )
+    _print_pro_cta()
     return 0
 
 
@@ -231,6 +261,7 @@ def _cmd_evasion(args: argparse.Namespace) -> int:
                 f"  {t.get('tool_name', t.get('tool_slug')):34s} "
                 f"{rate:5.1f}% | {t.get('verdict'):8s} | probes={t.get('n_total_probes'):5d} | conf={t.get('confidence')}"
             )
+        _print_pro_cta()
         return 0
 
     lb = client.evasion_leaderboard()
@@ -250,6 +281,7 @@ def _cmd_evasion(args: argparse.Namespace) -> int:
             f"{float(best.get('success_rate', 0.0))*100:5.1f}% (n={best.get('n_total_probes', 0):4d}) | "
             f"worst: {worst.get('tool_name', '?'):14s} {float(worst.get('success_rate', 0.0))*100:5.1f}%{flag}"
         )
+    _print_pro_cta()
     return 0
 
 
@@ -296,6 +328,7 @@ def _cmd_sources(args: argparse.Namespace) -> int:
             f"\n  Unique Voidly Probe Detections: {int(pair.get('n_b_only', 0)):,} country-days "
             f"caught by voidly_probes where OONI did not fire (+{int(pair.get('n_both_present', 0)):,} corroborated)."
         )
+    _print_pro_cta()
     return 0 if (res_sa.ok and res_nd.ok) else 1
 
 
@@ -313,7 +346,7 @@ def _cmd_vpn(args: argparse.Namespace) -> int:
     for r in res.details["regions"]:
         print(f"  [{r.get('status', '?').upper():9s}] {r.get('id'):15s} {r.get('city')}, {r.get('country')}")
     print("-" * 72)
-    print(f"Plans & live status: {VOIDLY_VPN_UTM}")
+    _print_pro_cta()
     return 0 if res.ok else 1
 
 

@@ -5,10 +5,12 @@ from __future__ import annotations
 import datetime as dt
 import io
 import json
+import os
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 from voidly_verify import (
     VoidlyClient,
@@ -28,7 +30,7 @@ from voidly_verify import (
     verify_source_agreement,
     verify_vpn_availability,
 )
-from voidly_verify.cli import main as cli_main
+from voidly_verify.cli import CTA_OPT_OUT_ENV, PRO_CTA_LINE, VOIDLY_VPN_UTM, main as cli_main
 
 SAMPLE_DPI_FINGERPRINTS = [
     {
@@ -421,6 +423,110 @@ class TestEndpointVerifiersAndCLI(unittest.TestCase):
                 rc3 = cli_main(["diff", str(s1), str(s2), "--json"])
             self.assertEqual(rc3, 0)
             self.assertEqual(json.loads(buf3.getvalue())["censorship_changes"], [])
+
+
+class TtyBuffer(io.StringIO):
+    """StringIO that claims to be an interactive terminal (like a real user's shell)."""
+
+    def isatty(self) -> bool:  # noqa: D401 - stdlib protocol
+        return True
+
+
+class TestCliProCta(unittest.TestCase):
+    """The pricing footer line is human-only: never in JSON, pipes, CI, or opt-out."""
+
+    def _catalog(self, tdir: Path) -> Path:
+        cat = tdir / "dpi.json"
+        cat.write_text(json.dumps({"fingerprints": SAMPLE_DPI_FINGERPRINTS}), encoding="utf-8")
+        return cat
+
+    def test_cta_printed_on_interactive_human_output(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cat = self._catalog(Path(tmp))
+            buf = TtyBuffer()
+            with redirect_stdout(buf):
+                rc = cli_main(["dpi", "--catalog", str(cat)])
+            self.assertEqual(rc, 0)
+            out = buf.getvalue()
+            self.assertTrue(out.rstrip().endswith(VOIDLY_VPN_UTM))
+            self.assertIn(PRO_CTA_LINE, out)
+            self.assertEqual(out.count(VOIDLY_VPN_UTM), 1)
+
+    def test_cta_matches_local_observation_output(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cat = self._catalog(Path(tmp))
+            buf = TtyBuffer()
+            with redirect_stdout(buf):
+                rc = cli_main(
+                    [
+                        "dpi", "--catalog", str(cat), "--country", "RU",
+                        "--method", "tcp-reset", "--signal", "block", "--text", "x.com",
+                    ]
+                )
+            self.assertEqual(rc, 0)
+            out = buf.getvalue()
+            self.assertIn("MATCH: Russia TSPU", out)
+            self.assertEqual(out.count(VOIDLY_VPN_UTM), 1)
+
+    def test_no_cta_in_json_output(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cat = self._catalog(Path(tmp))
+            buf = TtyBuffer()
+            with redirect_stdout(buf):
+                rc = cli_main(["dpi", "--catalog", str(cat), "--json"])
+            self.assertEqual(rc, 0)
+            self.assertEqual(json.loads(buf.getvalue()), {"fingerprints": SAMPLE_DPI_FINGERPRINTS})
+            self.assertNotIn("voidly.ai/pricing", buf.getvalue())
+
+    def test_no_cta_when_stdout_is_redirected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cat = self._catalog(Path(tmp))
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = cli_main(["dpi", "--catalog", str(cat)])
+            self.assertEqual(rc, 0)
+            self.assertNotIn(VOIDLY_VPN_UTM, buf.getvalue())
+
+    def test_no_cta_with_opt_out_env(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cat = self._catalog(Path(tmp))
+            buf = TtyBuffer()
+            with mock.patch.dict(os.environ, {CTA_OPT_OUT_ENV: "1"}):
+                with redirect_stdout(buf):
+                    rc = cli_main(["dpi", "--catalog", str(cat)])
+            self.assertEqual(rc, 0)
+            self.assertNotIn(VOIDLY_VPN_UTM, buf.getvalue())
+
+    def test_offline_verification_commands_never_print_cta(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            payload_path = tdir / "alert.json"
+            raw_alert = b'{"country":"RU","risk":0.71}'
+            payload_path.write_bytes(raw_alert)
+            sig = sign_sentinel_payload(raw_alert, "unit-secret")
+            buf = TtyBuffer()
+            with redirect_stdout(buf):
+                rc = cli_main(
+                    ["hmac", "--payload", str(payload_path), "--signature", sig, "--secret", "unit-secret"]
+                )
+            self.assertEqual(rc, 0)
+            self.assertNotIn(VOIDLY_VPN_UTM, buf.getvalue())
+
+            snap = build_snapshot_receipt(
+                base_url="https://api.voidly.ai",
+                vpn_availability=SAMPLE_VPN,
+                censorship_index=SAMPLE_INDEX,
+                captured_at_utc="2026-12-20T17:00:00Z",
+            )
+            s1 = tdir / "s1.json"
+            s2 = tdir / "s2.json"
+            s1.write_text(json.dumps(snap), encoding="utf-8")
+            s2.write_text(json.dumps(snap), encoding="utf-8")
+            buf2 = TtyBuffer()
+            with redirect_stdout(buf2):
+                rc2 = cli_main(["diff", str(s1), str(s2)])
+            self.assertEqual(rc2, 0)
+            self.assertNotIn(VOIDLY_VPN_UTM, buf2.getvalue())
 
 
 if __name__ == "__main__":

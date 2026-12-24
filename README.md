@@ -147,6 +147,21 @@ print(match["winner"]["vendor"], match["winner"]["score"])
 
 ---
 
+## Pricing Footer Line
+
+Human-readable output (`audit`, `sources`, `country`, `dpi`, `evasion`, `vpn`) ends with one quiet footer line pointing to [Voidly plans](https://voidly.ai/pricing?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify#vpn). It is deliberately **never** printed where it could corrupt machine output:
+
+- skipped for `--json` on every command;
+- skipped whenever stdout is not an interactive terminal (pipes, CI logs, cron mail);
+- skipped for the offline verification commands (`hmac`, `snapshot`, `diff`), so CI gates stay clean;
+- opt out everywhere with `VOIDLY_VERIFY_NO_CTA=1`.
+
+```bash
+VOIDLY_VERIFY_NO_CTA=1 voidly-verify country RU
+```
+
+---
+
 ## Testing
 
 ```bash
