@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>voidly-verify — verify global internet censorship data from your terminal</title>
-<meta name="description" content="Zero-dependency Python CLI and library to verify Voidly's multi-source censorship observatory: live index data, DPI midbox priors, circumvention tool reachability, VPN gateway health, and HMAC-signed alerts.">
+<meta name="description" content="Zero-dependency Python CLI and library to verify Voidly's multi-source censorship observatory: live index data, DPI midbox priors, circumvention tool reachability, VPN gateway health, HMAC-signed alerts, and pre-Q-Day hybrid post-quantum TLS 1.3 key-exchange readiness.">
+<meta name="keywords" content="post-quantum TLS, X25519MLKEM768, ML-KEM, PQ readiness, internet censorship data, OONI, DPI fingerprinting, VPN gateway health, voidly-verify">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"voidly-verify","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","softwareVersion":"0.2.5","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"installUrl":"https://pypi.org/project/voidly-verify/","codeRepository":"https://github.com/voidly-ai/voidly-verify","description":"Zero-dependency Python CLI that verifies Voidly's public censorship observatory and probes hybrid post-quantum TLS 1.3 key-exchange (X25519MLKEM768) readiness."}
+</script>
 <link rel="canonical" href="https://voidly-verify-docs.pages.dev/">
 <meta property="og:title" content="voidly-verify — verify censorship data from your terminal">
 <meta property="og:description" content="pip install voidly-verify · no API key · no dependencies · reproducible output across 130 countries.">
@@ -80,7 +84,7 @@
       <a class="btn" href="https://github.com/voidly-ai/voidly-verify">GitHub source</a>
       <a class="btn" href="https://huggingface.co/spaces/emperor-mew/voidly-censorship-explorer">Live explorer</a>
     </div>
-    <div class="install">pip install voidly-verify &nbsp;&nbsp;·&nbsp;&nbsp; voidly-verify audit</div>
+    <div class="install">pip install voidly-verify &nbsp;&nbsp;·&nbsp;&nbsp; voidly-verify audit &nbsp;&nbsp;·&nbsp;&nbsp; voidly-verify pq-tls</div>
   </div>
 </header>
 
@@ -116,13 +120,12 @@
   <section>
     <h2>Run it without installing anything</h2>
     <div class="install">pipx run voidly-verify country CN</div>
-    <h3>Real output (captured 2026-12-24T11:07Z, voidly-verify 0.2.2)</h3>
+    <h3>Real output (captured 2026-12-24T18:19Z, voidly-verify 0.2.5)</h3>
 <pre>Country Dossier: China (CN) — Voidly Index 2026.12.24
 ------------------------------------------------------------------------
-  Rank: #1 | Score: 55/100 (high) | Trend: stable | 7d Samples: 243,745
-  Per-Country ingestionAsOf: 2026-12-24T08:30:23.000Z | Low Confidence: False
+  Rank: #1 | Score: 54/100 (high) | Trend: stable | 7d Samples: 280,155
+  Per-Country ingestionAsOf: 2026-12-24T17:30:18.000Z | Low Confidence: False
   Observed Blocked Categories: WhatsApp, Web Access, Tor, Telegram, Signal
-  Network Measurement Depth:   40 distinct ISP/ASN networks (deep, 5,442 evidence rows)
 
 Documented DPI Midbox Priors:
   - China GFW (state-deployed-dpi, floor=0.55) [Ensafi et al. IMC 2015; Wang et al. CCS 2015]
@@ -134,6 +137,7 @@ Circumvention Tool Reachability (30d probe telemetry):
   - Lantern                             10.3% (blocked, n=998, conf=0.99)
 
 Honest Caveats:
+  * Voidly Observatory combines Voidly's first-party & community probe network (voidly_probes) with OONI, CensoredPlanet, and IODA; /v1/censorship-index uses the rolling 7-day OONI baseline.
   * Per-country ingestionAsOf is the ingestion stamp, not a real-time measurement clock.
   * Zero measurements ('unmeasured') is NOT equivalent to 'free'.
   * DPI priors reflect publicly documented deployments and are not proof of active blocking on every ISP.</pre>
@@ -147,7 +151,7 @@ Observed: 2026-12-24T11:07:42.738Z (fresh TTL: 15s)
   ... (15 regions, including Mumbai, Singapore, Sydney, São Paulo, Johannesburg)</pre>
     <div class="note">Subcommands: <code>audit</code>, <code>sources</code>, <code>country</code>,
       <code>dpi</code>, <code>evasion</code>, <code>vpn</code>, <code>hmac</code>,
-      <code>snapshot</code>, <code>diff</code>. Every command supports <code>--json</code>, and
+      <code>snapshot</code>, <code>diff</code>, <code>pq-tls</code>. Every command supports <code>--json</code>, and
       <code>snapshot</code> / <code>diff</code> let you prove two runs of the dataset were identical (or
       exactly what changed) offline.</div>
     <div class="note"><strong>Exit-code contract (v0.2.4+):</strong> <code>voidly-verify vpn</code> exits
@@ -156,6 +160,40 @@ Observed: 2026-12-24T11:07:42.738Z (fresh TTL: 15s)
       logs stay honest. It exits <code>1</code> on a stale feed, an <code>unavailable</code> status, or
       zero serving regions. Add <code>--strict</code> to restore the all-regions-<code>available</code>
       gate. Try it: <code>voidly-verify vpn --strict</code>.</div>
+  </section>
+
+  <section>
+    <h2>Pre-Q-Day check: does a host actually negotiate post-quantum TLS?</h2>
+    <p><code>voidly-verify pq-tls</code> (added in <strong>0.2.5</strong>) opens a real TLS 1.3 handshake to
+      each host through a local <strong>OpenSSL &ge; 3.5</strong> binary and reports whether the server
+      negotiated the hybrid group <code>X25519MLKEM768</code> — the same signal <em>harvest-now,
+      decrypt-later</em> planning depends on. LibreSSL is skipped because it cannot offer the hybrid group;
+      probe failures are counted separately from classical-only hosts so a timeout is never misreported as
+      "not post-quantum".</p>
+    <div class="install">voidly-verify pq-tls --hosts voidly.ai,api.voidly.ai,github.com</div>
+    <h3>Real output (captured 2026-12-24T18:17Z, voidly-verify 0.2.5)</h3>
+<pre>Voidly Pre-Q-Day PQ TLS Readiness (hybrid KEX: X25519MLKEM768 + X25519)
+  scanned_at: 2026-12-24T18:17:37Z  hosts: 3  duration: 0.5s
+  hybrid PQ negotiated: 2  classical-only: 1  probe errors: 0
+------------------------------------------------------------------------------
+  HOST                         PQ KEX  GROUP                SIG
+  api.voidly.ai                yes     X25519MLKEM768       ecdsa_secp256r1_sha256
+  voidly.ai                    yes     X25519MLKEM768       ecdsa_secp256r1_sha256
+  github.com                   no      X25519               ecdsa_secp256r1_sha256
+------------------------------------------------------------------------------
+  Limit: hybrid KEX only; CertificateVerify signatures and WebPKI chains are still classical.
+  Single vantage point, single point in time.</pre>
+    <ul>
+      <li><code>voidly-verify pq-tls</code> — built-in 82-host sample (banks, government, news, cloud, crypto).</li>
+      <li><code>voidly-verify pq-tls --hosts-file hosts.txt -o pq-readiness.json --fail-on-classical</code> —
+        CI gate: exit <code>1</code> if any asset in your inventory negotiated a classical-only key exchange.</li>
+      <li>Honest limit printed by the tool itself: this measures the <strong>key exchange only</strong>.
+        <code>CertificateVerify</code> signatures and WebPKI chains remain classical almost everywhere.</li>
+    </ul>
+    <div class="note">Why Voidly cares: Voidly's desktop VPN already runs a triple-hybrid post-quantum
+      handshake, and the public site / API endpoints above negotiate <code>X25519MLKEM768</code> today. Run the
+      same check against your own estate before the "harvest now, decrypt later" clock runs out —
+      <a href="https://voidly.ai/pricing?utm_source=voidly-verify-docs&amp;utm_medium=pq_section&amp;utm_campaign=voidly_verify_pq_tls#vpn">see Voidly Secure VPN plans →</a></div>
   </section>
 
   <section>
@@ -171,7 +209,7 @@ Observed: 2026-12-24T11:07:42.738Z (fresh TTL: 15s)
         <tr><td>https://huggingface.co/spaces/emperor-mew/voidly-censorship-explorer</td><td>Interactive explorer over the same index</td></tr>
       </tbody>
     </table>
-    <p>Snapshot as of <strong>2026-12-24T11:07Z</strong>: 130 countries — 1 high (China, 55/100),
+    <p>Snapshot as of <strong>2026-12-24T18:19Z</strong>: 130 countries — 1 high (China, 54/100),
       3 medium, 12 low, 110 free, 4 unmeasured. Unmeasured is <em>not</em> free; check each country's
       <code>ingestionAsOf</code> before citing it.</p>
   </section>
@@ -204,7 +242,7 @@ uvx voidly-verify sources      # uv users</pre>
       <a href="https://voidly.ai/?utm_source=voidly-verify-docs&amp;utm_medium=docs&amp;utm_campaign=voidly_verify_docs">Voidly Research</a>.
       Corrections welcome via
       <a href="https://github.com/voidly-ai/voidly-verify/issues">GitHub issues</a>.</p>
-    <p>Claims on this page are limited to what the CLI printed on 2026-12-24T11:07Z. Numbers change; re-run
+    <p>Claims on this page are limited to what the CLI printed on 2026-12-24T18:17Z. Numbers change; re-run
       the command before quoting them.</p>
   </div>
 </footer>
