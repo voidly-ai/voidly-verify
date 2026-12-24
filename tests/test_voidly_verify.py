@@ -580,5 +580,133 @@ class TestCliProCta(unittest.TestCase):
             self.assertNotIn(VOIDLY_VPN_UTM, buf2.getvalue())
 
 
+class TestPQTLSReadiness(unittest.TestCase):
+    """Offline, deterministic coverage for the pq-tls readiness probe (no network)."""
+
+    PQ_OUTPUT = (
+        "Connecting to google.com:443\n"
+        "depth=2 C = US, O = Google Trust Services, CN = WR2\n"
+        "---\n"
+        "New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\n"
+        "Server Temp Key: X25519MLKEM768, 384 bits\n"
+        "Negotiated TLS1.3 group: X25519MLKEM768\n"
+        "Peer signature type: ECDSA\n"
+    )
+    CLASSICAL_OUTPUT = (
+        "New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256\n"
+        "Negotiated TLS1.3 group: X25519\n"
+        "Peer signature type: RSA-PSS\n"
+    )
+
+    def test_parse_hybrid_handshake(self) -> None:
+        from voidly_verify.pq_tls import parse_handshake_output
+
+        rec = parse_handshake_output(self.PQ_OUTPUT)
+        self.assertTrue(rec["pq_kex"])
+        self.assertEqual(rec["group"], "X25519MLKEM768")
+        self.assertEqual(rec["tls_version"], "TLSv1.3")
+        self.assertEqual(rec["sig_alg"], "ECDSA")
+        self.assertIsNone(rec["error"])
+
+    def test_parse_classical_only_handshake(self) -> None:
+        from voidly_verify.pq_tls import parse_handshake_output
+
+        rec = parse_handshake_output(self.CLASSICAL_OUTPUT)
+        self.assertFalse(rec["pq_kex"])
+        self.assertEqual(rec["group"], "X25519")
+        self.assertEqual(rec["sig_alg"], "RSA-PSS")
+        self.assertIsNone(rec["error"])
+
+    def test_parse_error_conditions(self) -> None:
+        from voidly_verify.pq_tls import parse_handshake_output
+
+        self.assertEqual(parse_handshake_output("__TIMEOUT__")["error"], "timeout")
+        self.assertEqual(parse_handshake_output("__ERR__")["error"], "probe_error")
+        self.assertEqual(
+            parse_handshake_output("connect:errno=61 Connection refused")["error"], "refused"
+        )
+        self.assertEqual(
+            parse_handshake_output("getaddrinfo: Name or service not known")["error"], "dns"
+        )
+        self.assertEqual(parse_handshake_output("")["error"], "no_handshake")
+
+    def test_clean_hosts_dedupes_and_filters(self) -> None:
+        from voidly_verify.pq_tls import clean_hosts
+
+        cleaned = clean_hosts(
+            [" Google.COM ", "google.com", "", "bad host!", "-leading.example", "1.1.1.1", "a..b"]
+        )
+        self.assertEqual(cleaned, ["google.com", "1.1.1.1"])
+
+    def test_openssl_version_gate_rejects_libressl(self) -> None:
+        from voidly_verify import pq_tls
+
+        def fake_run(stdout: str):
+            return mock.Mock(stdout=stdout, stderr="", returncode=0)
+
+        with mock.patch.object(pq_tls.subprocess, "run", return_value=fake_run("OpenSSL 3.5.9 29 Sep 2026\n")):
+            self.assertEqual(pq_tls.openssl_version_tuple("/bin/x"), (3, 5, 9))
+            self.assertTrue(pq_tls.supports_hybrid_pq("/bin/x"))
+        with mock.patch.object(pq_tls.subprocess, "run", return_value=fake_run("OpenSSL 3.4.1 1 Jan 2025\n")):
+            self.assertFalse(pq_tls.supports_hybrid_pq("/bin/x"))
+        with mock.patch.object(pq_tls.subprocess, "run", return_value=fake_run("LibreSSL 3.3.6\n")):
+            self.assertIsNone(pq_tls.openssl_version_tuple("/bin/x"))
+            self.assertFalse(pq_tls.supports_hybrid_pq("/bin/x"))
+
+    def test_scan_hosts_payload_is_pii_free_and_sorted(self) -> None:
+        from voidly_verify import pq_tls
+
+        with mock.patch.object(pq_tls, "resolve_openssl", return_value="/usr/bin/openssl"), mock.patch.object(
+            pq_tls, "probe_host", side_effect=lambda h, b, t: {"host": h, **pq_tls.parse_handshake_output("")}
+        ):
+            payload = pq_tls.scan_hosts(["b.example", "a.example"], workers=2, timeout=1.0)
+        self.assertEqual(payload["schema"], "voidly-pq-tls-readiness/v1")
+        self.assertEqual(payload["hosts_total"], 2)
+        self.assertEqual(payload["pq_hybrid_ok"], 0)
+        self.assertEqual(payload["probe_errors"], 2)
+        self.assertEqual([r["host"] for r in payload["results"]], ["a.example", "b.example"])
+
+    def test_cli_pq_tls_fail_on_classical_exit_codes(self) -> None:
+        from voidly_verify import cli
+
+        stub = {
+            "schema": "voidly-pq-tls-readiness/v1",
+            "scanned_at": "2026-12-24T17:00:00Z",
+            "probe": "openssl s_client -tls1_3 -groups X25519MLKEM768:X25519",
+            "vantage": "single host, single point in time",
+            "hosts_total": 1,
+            "pq_hybrid_ok": 0,
+            "pq_hybrid_absent": 1,
+            "probe_errors": 0,
+            "duration_sec": 0.1,
+            "results": [
+                {
+                    "host": "example.com",
+                    "pq_kex": False,
+                    "group": "X25519",
+                    "tls_version": "TLSv1.3",
+                    "sig_alg": "RSA-PSS",
+                    "error": None,
+                }
+            ],
+        }
+        orig = cli.scan_hosts
+        cli.scan_hosts = lambda *a, **k: stub
+        try:
+            buf = TtyBuffer()
+            with redirect_stdout(buf):
+                self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com"]), 0)
+            self.assertIn("X25519MLKEM768", buf.getvalue())
+            self.assertEqual(
+                cli.main(["pq-tls", "--hosts", "example.com", "--fail-on-classical"]), 1
+            )
+            bufj = TtyBuffer()
+            with redirect_stdout(bufj):
+                self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com", "--json"]), 0)
+            self.assertEqual(json.loads(bufj.getvalue())["hosts_total"], 1)
+        finally:
+            cli.scan_hosts = orig
+
+
 if __name__ == "__main__":
     unittest.main()

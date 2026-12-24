@@ -48,7 +48,7 @@ Or pin the exact release straight from GitHub:
 pip install --no-deps git+https://github.com/voidly-ai/voidly-verify.git
 ```
 
-Prebuilt wheel / sdist are attached to every [Release](https://github.com/voidly-ai/voidly-verify/releases) for offline installs (`pip install --no-deps voidly_verify-0.2.4-py3-none-any.whl`).
+Prebuilt wheel / sdist are attached to every [Release](https://github.com/voidly-ai/voidly-verify/releases) for offline installs (`pip install --no-deps voidly_verify-0.2.5-py3-none-any.whl`).
 
 Or run directly with zero installation:
 
@@ -60,7 +60,7 @@ PYTHONPATH=src python3 -m voidly_verify audit
 
 ---
 
-## 7 Commands You Can Run Right Now
+## 8 Commands You Can Run Right Now
 
 ### 1. Full Live 8-Endpoint Observatory & Gateway Audit
 Checks live worker health, Sentinel manifest, 15-region VPN control-plane freshness, 4-source corroboration (`voidly_probes` + OONI + CensoredPlanet + IODA), ISP/ASN network depth, Global Censorship Index partition invariants, DPI fingerprint regex validity, and evasion leaderboard schema in one command:
@@ -127,6 +127,41 @@ voidly-verify snapshot -o day2.json
 voidly-verify diff day1.json day2.json
 ```
 
+### 8. Post-Quantum TLS 1.3 Key-Exchange Readiness (`pq-tls`)
+Measures whether public TLS endpoints actually negotiate a **hybrid post-quantum key exchange** (`X25519MLKEM768`) today, using a real TLS handshake via a local **OpenSSL >= 3.5** binary (auto-detected; LibreSSL is skipped because it cannot offer the hybrid group).
+
+```bash
+# Built-in 82-host sample (banks, government, news, cloud, crypto)
+voidly-verify pq-tls
+
+# Your own asset inventory
+voidly-verify pq-tls --hosts voidly.ai,api.voidly.ai,github.com
+
+# Hostname list file ('#' comments allowed), machine-readable output, CI gate
+voidly-verify pq-tls --hosts-file hosts.txt -o pq-readiness.json --fail-on-classical
+```
+
+Sample output:
+
+```
+Voidly Pre-Q-Day PQ TLS Readiness (hybrid KEX: X25519MLKEM768 + X25519)
+  scanned_at: 2026-12-24T17:00:00Z  hosts: 1  duration: 0.1s
+  hybrid PQ negotiated: 0  classical-only: 1  probe errors: 0
+------------------------------------------------------------------------------
+  HOST                         PQ KEX  GROUP                SIG
+  example.com                  no      X25519               RSA-PSS
+------------------------------------------------------------------------------
+  Limit: hybrid KEX only; CertificateVerify signatures and WebPKI chains are still classical.
+  Single vantage point, single point in time.
+```
+
+Honest limits, printed by the tool itself:
+- This checks the **TLS key exchange (KEX) only**. `CertificateVerify` signatures and WebPKI certificate chains remain classical in nearly all deployments.
+- Results are a **single vantage point, single point in time** — no CDN edge, ASN, or geographic sweep.
+- A `no` means *this OpenSSL build from this network* did not negotiate a hybrid group; probe errors are reported separately from classical-only hosts (`probe_errors` vs `pq_hybrid_absent`).
+
+Options: `--workers` (default 12), `--probe-timeout` (default 9s), `--openssl` (pin an explicit binary), `--fail-on-classical` (exit 1 if any host negotiated classical-only KEX), `-o/--output` (write full JSON).
+
 ---
 
 ## Python Library API
@@ -152,6 +187,14 @@ match = score_dpi_observation(
     text="x.com",
 )
 print(match["winner"]["vendor"], match["winner"]["score"])
+
+# Post-quantum TLS readiness (same engine as the pq-tls CLI)
+from voidly_verify import scan_hosts, clean_hosts
+
+payload = scan_hosts(clean_hosts(["voidly.ai", "cloudflare.com"]), workers=4)
+print(payload["pq_hybrid_ok"], payload["pq_hybrid_absent"], payload["probe_errors"])
+for row in payload["results"]:
+    print(row["host"], row["group"], row["sig_alg"], row["pq_kex"])
 ```
 
 ---

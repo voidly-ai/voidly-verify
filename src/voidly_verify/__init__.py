@@ -11,6 +11,7 @@ from .crypto import (
     verify_snapshot_receipt,
 )
 from .dpi import DPIMatch, score_dpi_observation
+from .pq_tls import clean_hosts, parse_handshake_output, scan_hosts
 from .verify import (
     CheckResult,
     lookup_country_dossier,
@@ -24,7 +25,7 @@ from .verify import (
     verify_vpn_availability,
 )
 
-__version__ = "0.2.4"
+__version__ = "0.2.5"
 
 __all__ = [
     "DEFAULT_BASE_URL",
@@ -35,8 +36,11 @@ __all__ = [
     "__version__",
     "build_snapshot_receipt",
     "canonical_json_bytes",
+    "clean_hosts",
     "diff_snapshots",
     "lookup_country_dossier",
+    "parse_handshake_output",
+    "scan_hosts",
     "score_dpi_observation",
     "sha256_canonical",
     "sign_sentinel_payload",

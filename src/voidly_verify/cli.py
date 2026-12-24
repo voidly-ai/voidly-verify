@@ -18,6 +18,7 @@ from .crypto import (
     verify_snapshot_receipt,
 )
 from .dpi import score_dpi_observation
+from .pq_tls import DEFAULT_HOSTS, clean_hosts, scan_hosts
 from .verify import (
     CheckResult,
     lookup_country_dossier,
@@ -427,6 +428,48 @@ def _cmd_diff(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_pq_tls(args: argparse.Namespace) -> int:
+    """Measure hybrid post-quantum TLS 1.3 key exchange (X25519MLKEM768) readiness."""
+    hosts: list[str] = []
+    if args.hosts:
+        hosts.extend(h.strip() for h in str(args.hosts).split(","))
+    if args.hosts_file:
+        for line in Path(args.hosts_file).read_text(encoding="utf-8").splitlines():
+            line = line.split("#", 1)[0].strip()
+            if line:
+                hosts.append(line)
+    if not hosts:
+        hosts = list(DEFAULT_HOSTS)
+    targets = clean_hosts(hosts)
+    if not targets:
+        raise ValueError("no valid hostnames to probe")
+
+    payload = scan_hosts(targets, workers=args.workers, timeout=args.probe_timeout, openssl=args.openssl)
+    if args.output:
+        out_path = Path(args.output)
+        out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    if args.json:
+        _emit_json(payload)
+    else:
+        print("Voidly Pre-Q-Day PQ TLS Readiness (hybrid KEX: X25519MLKEM768 + X25519)")
+        print(f"  scanned_at: {payload['scanned_at']}  hosts: {payload['hosts_total']}  duration: {payload['duration_sec']}s")
+        print(f"  hybrid PQ negotiated: {payload['pq_hybrid_ok']}  classical-only: {payload['pq_hybrid_absent']}  probe errors: {payload['probe_errors']}")
+        print("-" * 78)
+        print(f"  {'HOST':<28} {'PQ KEX':<7} {'GROUP':<20} {'SIG':<26}")
+        for r in payload["results"]:
+            state = "yes" if r["pq_kex"] else (r["error"] or "no")
+            print(f"  {r['host']:<28} {state:<7} {str(r['group'] or '-'):<20} {str(r['sig_alg'] or '-'):<26}")
+        print("-" * 78)
+        print("  Limit: hybrid KEX only; CertificateVerify signatures and WebPKI chains are still classical.")
+        print("  Single vantage point, single point in time.")
+        _print_pro_cta()
+
+    if args.fail_on_classical and payload["pq_hybrid_absent"] > 0:
+        return 1
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     sub_common = argparse.ArgumentParser(add_help=False)
     sub_common.add_argument(
@@ -492,6 +535,20 @@ def build_parser() -> argparse.ArgumentParser:
         help="Fail unless every region reports status=available (default: degraded fleet passes with warnings)",
     )
     p_vpn.set_defaults(func=_cmd_vpn)
+
+    p_pq = sub.add_parser(
+        "pq-tls",
+        parents=[sub_common],
+        help="Measure hybrid post-quantum TLS 1.3 readiness (X25519MLKEM768) across public hosts",
+    )
+    p_pq.add_argument("--hosts", help="Comma-separated hostnames to probe (default: built-in 82-host sample)")
+    p_pq.add_argument("--hosts-file", help="Path to a newline-delimited hostname file ('#' comments allowed)")
+    p_pq.add_argument("--workers", type=int, default=12, help="Concurrent probes (default: 12)")
+    p_pq.add_argument("--probe-timeout", type=float, default=9.0, help="Per-host TLS handshake timeout in seconds (default: 9)")
+    p_pq.add_argument("--openssl", help="Path to an OpenSSL >= 3.5 binary (default: auto-detect)")
+    p_pq.add_argument("-o", "--output", help="Write the full JSON payload to this path")
+    p_pq.add_argument("--fail-on-classical", action="store_true", help="Exit 1 if any host negotiated classical-only KEX")
+    p_pq.set_defaults(func=_cmd_pq_tls)
 
     p_hmac = sub.add_parser("hmac", parents=[sub_common], help="Verify a Voidly Sentinel X-Voidly-Signature HMAC-SHA256 webhook")
     p_hmac.add_argument("--payload", required=True, help="Path to raw webhook request body file")
