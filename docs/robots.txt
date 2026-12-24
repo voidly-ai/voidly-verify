@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://voidly-ai.github.io/voidly-verify/sitemap.xml
+Sitemap: https://voidly-verify-docs.pages.dev/sitemap.xml
