@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>voidly-verify — verify global internet censorship data from your terminal</title>
+<meta name="description" content="Zero-dependency Python CLI and library to verify Voidly's multi-source censorship observatory: live index data, DPI midbox priors, circumvention tool reachability, VPN gateway health, and HMAC-signed alerts.">
+<link rel="canonical" href="https://voidly-ai.github.io/voidly-verify/">
+<meta property="og:title" content="voidly-verify — verify censorship data from your terminal">
+<meta property="og:description" content="pip install voidly-verify · no API key · no dependencies · reproducible output across 130 countries.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#111823; --panel-2:#0e141d; --line:#1e2a38;
+    --fg:#e6edf3; --muted:#93a4b8; --accent:#4dd4c6; --accent-2:#7aa2ff;
+    --ok:#4dd4c6; --warn:#f0b429; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.6}
+  a{color:var(--accent)}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0d1622,#0b0f14)}
+  .hero{padding:56px 0 40px}
+  .kicker{font:600 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:14px 0 12px;letter-spacing:-.02em}
+  .lede{font-size:18px;color:var(--muted);max-width:720px;margin:0 0 26px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+  .btn{display:inline-block;padding:11px 18px;border-radius:8px;font-weight:600;text-decoration:none;
+    border:1px solid var(--line);color:var(--fg);background:var(--panel)}
+  .btn.primary{background:var(--accent);color:#04120f;border-color:transparent}
+  .btn:hover{border-color:var(--accent)}
+  .install{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:14px 16px;
+    font-family:var(--mono);font-size:14px;color:var(--accent);overflow-x:auto;white-space:nowrap}
+  main{padding:44px 0 20px}
+  section{margin-bottom:46px}
+  h2{font-size:22px;margin:0 0 14px;letter-spacing:-.01em}
+  h3{font-size:16px;margin:24px 0 8px;color:var(--fg)}
+  p{color:var(--muted);margin:0 0 12px}
+  ul{color:var(--muted);margin:0 0 12px;padding-left:20px}
+  li{margin-bottom:7px}
+  code{font-family:var(--mono);font-size:13.5px;background:#0f1721;border:1px solid var(--line);
+    padding:1px 6px;border-radius:5px;color:#cfe6e2}
+  pre{background:#0e141d;border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;
+    font-family:var(--mono);font-size:12.6px;line-height:1.55;color:#c8d6e5;margin:0 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .card h3{margin:0 0 6px;font-size:15px}
+  .card p{font-size:14px;margin:0}
+  .note{font-size:13px;color:var(--muted);border-left:2px solid var(--accent);padding:6px 0 6px 12px;margin:14px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--fg);font-weight:600;font-size:13px;letter-spacing:.02em}
+  td{color:var(--muted);font-family:var(--mono);font-size:12.6px;word-break:break-all}
+  footer{border-top:1px solid var(--line);padding:26px 0 44px;color:var(--muted);font-size:13px}
+  footer a{color:var(--muted);text-decoration:underline}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .badge{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hero">
+    <div class="badges">
+      <span class="badge">Zero dependencies</span>
+      <span class="badge">Python 3.10+</span>
+      <span class="badge">MIT</span>
+      <span class="badge">No API key</span>
+    </div>
+    <div class="kicker">Voidly Research · open telemetry</div>
+    <h1>Verify global internet censorship data from your terminal.</h1>
+    <p class="lede"><strong>voidly-verify</strong> is a zero-dependency Python CLI and library that queries
+      Voidly's public censorship observatory and prints reproducible, tamper-evident output — so security
+      engineers, journalists, researchers, and AI agents do not have to take a dashboard screenshot on faith.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://voidly.ai/pricing?utm_source=github-pages&amp;utm_medium=docs&amp;utm_campaign=voidly_verify_docs#vpn">Voidly Secure VPN plans →</a>
+      <a class="btn" href="https://pypi.org/project/voidly-verify/">PyPI package</a>
+      <a class="btn" href="https://github.com/voidly-ai/voidly-verify">GitHub source</a>
+      <a class="btn" href="https://huggingface.co/spaces/emperor-mew/voidly-censorship-explorer">Live explorer</a>
+    </div>
+    <div class="install">pip install voidly-verify &nbsp;&nbsp;·&nbsp;&nbsp; voidly-verify audit</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>Why this exists</h2>
+    <p>Most "internet freedom" dashboards ask you to trust marketing screenshots. <code>voidly-verify</code>
+      hits the public Voidly Observatory API directly and cross-checks four independent telemetry layers, so
+      every number it prints can be re-run and re-hashed by anyone.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>Voidly Probes</h3>
+        <p>Voidly's first-party and community active measurement network, corroborated against OONI,
+          CensoredPlanet, and IODA.</p>
+      </div>
+      <div class="card">
+        <h3>Global Censorship Index</h3>
+        <p>130 countries ranked on a rolling 7-day measurement window with a per-country
+          <code>ingestionAsOf</code> freshness clock.</p>
+      </div>
+      <div class="card">
+        <h3>DPI midbox priors</h3>
+        <p>Match an observed DPI fingerprint locally against documented vendor/midbox priors with citations.</p>
+      </div>
+      <div class="card">
+        <h3>VPN gateway health</h3>
+        <p>15 Voidly Secure VPN regions with 15-second freshness verification, plus circumvention tool
+          reachability telemetry.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Run it without installing anything</h2>
+    <div class="install">pipx run voidly-verify country CN</div>
+    <h3>Real output (captured 2026-12-24T11:07Z, voidly-verify 0.2.2)</h3>
+<pre>Country Dossier: China (CN) — Voidly Index 2026.12.24
+------------------------------------------------------------------------
+  Rank: #1 | Score: 55/100 (high) | Trend: stable | 7d Samples: 243,745
+  Per-Country ingestionAsOf: 2026-12-24T08:30:23.000Z | Low Confidence: False
+  Observed Blocked Categories: WhatsApp, Web Access, Tor, Telegram, Signal
+  Network Measurement Depth:   40 distinct ISP/ASN networks (deep, 5,442 evidence rows)
+
+Documented DPI Midbox Priors:
+  - China GFW (state-deployed-dpi, floor=0.55) [Ensafi et al. IMC 2015; Wang et al. CCS 2015]
+
+Circumvention Tool Reachability (30d probe telemetry):
+  - Generic commercial VPN bootstrap    55.7% (partial, n=975, conf=0.99)
+  - ProtonVPN                           55.7% (partial, n=975, conf=0.99)
+  - Psiphon                             42.0% (mostly-blocked, n=643, conf=0.99)
+  - Lantern                             10.3% (blocked, n=998, conf=0.99)
+
+Honest Caveats:
+  * Per-country ingestionAsOf is the ingestion stamp, not a real-time measurement clock.
+  * Zero measurements ('unmeasured') is NOT equivalent to 'free'.
+  * DPI priors reflect publicly documented deployments and are not proof of active blocking on every ISP.</pre>
+    <h3>And the VPN control plane</h3>
+<pre>$ voidly-verify vpn
+Voidly Secure VPN Live Availability — 15/15 regions available
+Observed: 2026-12-24T11:07:42.738Z (fresh TTL: 15s)
+  [AVAILABLE] eu-west-1       Frankfurt, Germany
+  [AVAILABLE] us-east-1       New York, United States
+  [AVAILABLE] ap-northeast-1  Tokyo, Japan
+  ... (15 regions, including Mumbai, Singapore, Sydney, São Paulo, Johannesburg)</pre>
+    <div class="note">Subcommands: <code>audit</code>, <code>sources</code>, <code>country</code>,
+      <code>dpi</code>, <code>evasion</code>, <code>vpn</code>, <code>hmac</code>,
+      <code>snapshot</code>, <code>diff</code>. Every command supports <code>--json</code>, and
+      <code>snapshot</code> / <code>diff</code> let you prove two runs of the dataset were identical (or
+      exactly what changed) offline.</div>
+  </section>
+
+  <section>
+    <h2>Free public data endpoints</h2>
+    <p>No key, no signup, no rate-limit theatre. The index is published under
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a>.</p>
+    <table>
+      <thead><tr><th>Endpoint</th><th>What it returns</th></tr></thead>
+      <tbody>
+        <tr><td>https://api.voidly.ai/data/censorship-index.json</td><td>Schema.org Dataset: 130 countries, 11,187,630 rolling 7-day samples, per-country scores, levels, trends and freshness clocks</td></tr>
+        <tr><td>https://api.voidly.ai/data/censorship-index.csv</td><td>Same index as CSV for spreadsheets and notebooks</td></tr>
+        <tr><td>https://huggingface.co/datasets/emperor-mew/global-censorship-index</td><td>Mirrored dataset + parquet for Hugging Face datasets / pandas</td></tr>
+        <tr><td>https://huggingface.co/spaces/emperor-mew/voidly-censorship-explorer</td><td>Interactive explorer over the same index</td></tr>
+      </tbody>
+    </table>
+    <p>Snapshot as of <strong>2026-12-24T11:07Z</strong>: 130 countries — 1 high (China, 55/100),
+      3 medium, 12 low, 110 free, 4 unmeasured. Unmeasured is <em>not</em> free; check each country's
+      <code>ingestionAsOf</code> before citing it.</p>
+  </section>
+
+  <section>
+    <h2>What Voidly builds with this telemetry</h2>
+    <p>The same observatory feeds Voidly's own product work: a privacy-first, post-quantum desktop VPN
+      with 2-hop routing, DAITA-style padding, and UDP/443 stealth in regions where the measurements above
+      show commercial VPN bootstraps degrading. Pro and Free share the same exit fleet — no hidden priority
+      lane — and plans can be cancelled anytime through self-serve Stripe billing.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://voidly.ai/pricing?utm_source=github-pages&amp;utm_medium=docs&amp;utm_campaign=voidly_verify_docs#vpn">See Voidly Secure VPN plans →</a>
+      <a class="btn" href="https://voidly.ai/censorship-index?utm_source=github-pages&amp;utm_medium=docs&amp;utm_campaign=voidly_verify_docs">Open the censorship index →</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Install</h2>
+<pre>pip install voidly-verify      # from PyPI
+pipx run voidly-verify audit   # zero install
+uvx voidly-verify sources      # uv users</pre>
+    <p>Python 3.10+. Standard library only — no third-party packages, no API key, no telemetry back to your
+      machine.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>voidly-verify</strong> — MIT licensed CLI · index data CC-BY-4.0 · maintained by
+      <a href="https://voidly.ai/?utm_source=github-pages&amp;utm_medium=docs&amp;utm_campaign=voidly_verify_docs">Voidly Research</a>.
+      Corrections welcome via
+      <a href="https://github.com/voidly-ai/voidly-verify/issues">GitHub issues</a>.</p>
+    <p>Claims on this page are limited to what the CLI printed on 2026-12-24T11:07Z. Numbers change; re-run
+      the command before quoting them.</p>
+  </div>
+</footer>
+</body>
+</html>

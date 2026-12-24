@@ -10,6 +10,8 @@
 
 No API key. No third-party packages. Pure Python 3.10+ standard library.
 
+**Docs site:** <https://voidly-ai.github.io/voidly-verify/> — quick start, live sample output, and the free public data endpoints.
+
 ---
 
 ## Why this exists
