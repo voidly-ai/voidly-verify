@@ -26,15 +26,24 @@ Most VPNs and "internet freedom" dashboards ask you to trust marketing screensho
 
 ## Quick Start
 
+Install straight from GitHub (zero dependencies, nothing else to set up):
+
 ```bash
-git clone https://github.com/voidly-ai/voidly-verify.git
-cd voidly-verify
-pip install --no-deps -e .
+pip install --no-deps git+https://github.com/voidly-ai/voidly-verify.git
+voidly-verify audit
+```
+
+Or grab the prebuilt wheel / sdist from [Releases](https://github.com/voidly-ai/voidly-verify/releases) and install it offline:
+
+```bash
+pip install --no-deps voidly_verify-0.2.1-py3-none-any.whl
 ```
 
 Or run directly with zero installation:
 
 ```bash
+git clone https://github.com/voidly-ai/voidly-verify.git
+cd voidly-verify
 PYTHONPATH=src python3 -m voidly_verify audit
 ```
 
