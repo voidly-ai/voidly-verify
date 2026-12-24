@@ -150,6 +150,12 @@ Observed: 2026-12-24T11:07:42.738Z (fresh TTL: 15s)
       <code>snapshot</code>, <code>diff</code>. Every command supports <code>--json</code>, and
       <code>snapshot</code> / <code>diff</code> let you prove two runs of the dataset were identical (or
       exactly what changed) offline.</div>
+    <div class="note"><strong>Exit-code contract (v0.2.4+):</strong> <code>voidly-verify vpn</code> exits
+      <code>0</code> when the fleet is <code>available</code> <em>or</em> <code>degraded</code> (a single
+      node restart still serves N-1/M regions) — degraded runs print explicit per-region warnings so CI
+      logs stay honest. It exits <code>1</code> on a stale feed, an <code>unavailable</code> status, or
+      zero serving regions. Add <code>--strict</code> to restore the all-regions-<code>available</code>
+      gate. Try it: <code>voidly-verify vpn --strict</code>.</div>
   </section>
 
   <section>
