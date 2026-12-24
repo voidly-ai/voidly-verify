@@ -1,5 +1,6 @@
 # `voidly-verify`
 
+[![PyPI](https://img.shields.io/pypi/v/voidly-verify.svg)](https://pypi.org/project/voidly-verify/)
 [![CI](https://github.com/voidly-ai/voidly-verify/actions/workflows/ci.yml/badge.svg)](https://github.com/voidly-ai/voidly-verify/actions/workflows/ci.yml)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Dependencies: Zero](https://img.shields.io/badge/dependencies-zero%20(stdlib%20only)-brightgreen)
@@ -26,18 +27,26 @@ Most VPNs and "internet freedom" dashboards ask you to trust marketing screensho
 
 ## Quick Start
 
-Install straight from GitHub (zero dependencies, nothing else to set up):
+Install from PyPI (zero dependencies, nothing else to set up):
 
 ```bash
-pip install --no-deps git+https://github.com/voidly-ai/voidly-verify.git
+pip install voidly-verify
 voidly-verify audit
 ```
 
-Or grab the prebuilt wheel / sdist from [Releases](https://github.com/voidly-ai/voidly-verify/releases) and install it offline:
+Run it without installing anything into your environment:
 
 ```bash
-pip install --no-deps voidly_verify-0.2.1-py3-none-any.whl
+pipx run voidly-verify audit
 ```
+
+Or pin the exact release straight from GitHub:
+
+```bash
+pip install --no-deps git+https://github.com/voidly-ai/voidly-verify.git
+```
+
+Prebuilt wheel / sdist are attached to every [Release](https://github.com/voidly-ai/voidly-verify/releases) for offline installs (`pip install --no-deps voidly_verify-0.2.2-py3-none-any.whl`).
 
 Or run directly with zero installation:
 
