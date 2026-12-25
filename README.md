@@ -169,6 +169,7 @@ If your hosts came back `no`, there are two things you can do next, both optiona
 - **Keep the answer current ($19/month):** [PQ Watch](https://voidly.ai/pq-ask?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_pqtls) re-runs the same handshakes on the first of each month and emails you what flipped — which endpoints moved to `X25519MLKEM768`, which still answer `X25519`. The $49 brief is included in month one. Cancel anytime, no account to close.
 
 Prefer to wire it into CI? The same probe ships as a GitHub Action: `uses: voidly-ai/pq-tls-check-action@v1` ([source](https://github.com/voidly-ai/pq-tls-check-action)).
+- **See it live (free):** [voidly.ai/pq-scorecard](https://voidly.ai/pq-scorecard?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_scorecard) runs the same handshake against 82 public hosts and publishes the dated breakdown: 68 negotiate hybrid `X25519MLKEM768`, 9 still answer classical-only, 5 are unreachable from the probe, and 0 present a post-quantum signature. A host that negotiates hybrid can take the dataset-bound badge (`badge.svg?host=yourhost.com`); hosts outside the scan get a grey "not in scan" state, so the badge only renders for a real result.
 
 ---
 
