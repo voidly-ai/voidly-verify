@@ -162,6 +162,13 @@ Honest limits, printed by the tool itself:
 
 Options: `--workers` (default 12), `--probe-timeout` (default 9s), `--openssl` (pin an explicit binary), `--fail-on-classical` (exit 1 if any host negotiated classical-only KEX), `-o/--output` (write full JSON).
 
+If your hosts came back `no`, there are two things you can do next, both optional.
+
+- **Ask the vendor (free):** [voidly.ai/pq-ask.txt](https://voidly.ai/pq-ask.txt?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_pqtls) is a plain-text email you can send as-is. It asks three questions — does the edge negotiate `X25519MLKEM768` on TLS 1.3 by default, since when, and if not, what is the target date — and includes the one-line OpenSSL check. No Voidly pitch in the body.
+- **Get a written scan ($49):** [Pre-Q-Day TLS Readiness Brief](https://voidly.ai/pq-brief?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_pqtls) — send up to 10 public hostnames, get a two-page PDF within 48 hours with per-host handshake evidence and a 90-day checklist for whoever runs your edge. One-time Stripe charge, no account.
+
+Prefer to wire it into CI? The same probe ships as a GitHub Action: `uses: voidly-ai/pq-tls-check-action@v1` ([source](https://github.com/voidly-ai/pq-tls-check-action)).
+
 ---
 
 ## Python Library API
