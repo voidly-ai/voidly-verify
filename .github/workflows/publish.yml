@@ -73,12 +73,15 @@ jobs:
           fi
 
   pypi:
-    name: Publish to PyPI (Trusted Publishing / OIDC)
+    name: Publish to PyPI
     needs: build
-    # Enabled only after the PyPI Trusted Publisher is registered for this repo
-    # (pypi.org -> project -> Publishing -> add GitHub publisher: voidly-ai/voidly-verify, workflow publish.yml, environment pypi)
-    # then set repository variable PYPI_TRUSTED_PUBLISHER=true.
-    if: vars.PYPI_TRUSTED_PUBLISHER == 'true'
+    # Two publish paths, in priority order:
+    #   1. Trusted Publishing / OIDC — used once the PyPI Trusted Publisher is registered for this repo
+    #      (pypi.org -> project -> Publishing -> add GitHub publisher: voidly-ai/voidly-verify, workflow publish.yml, environment pypi)
+    #      and the repository variable PYPI_TRUSTED_PUBLISHER=true is set.
+    #   2. API token fallback — used when the repository secret PYPI_API_TOKEN is set and the
+    #      trusted publisher is not yet registered. This is why v0.2.6 had to be uploaded by hand:
+    #      the job was gated on the variable alone and silently skipped.
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -89,7 +92,21 @@ jobs:
           name: dist
           path: dist
 
-      - name: Publish distributions to PyPI
+      - name: Publish distributions to PyPI (Trusted Publishing / OIDC)
+        if: vars.PYPI_TRUSTED_PUBLISHER == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist/
+
+      - name: Publish distributions to PyPI (API token fallback)
+        if: vars.PYPI_TRUSTED_PUBLISHER != 'true'
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          if [ -z "$TWINE_PASSWORD" ]; then
+            echo "::warning::Neither PYPI_TRUSTED_PUBLISHER=true nor the PYPI_API_TOKEN secret is set - skipping PyPI publish."
+            exit 0
+          fi
+          python -m pip install --upgrade twine
+          python -m twine upload --non-interactive dist/*
