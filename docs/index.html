@@ -191,6 +191,20 @@ Observed: 2026-12-24T11:07:42.738Z (fresh TTL: 15s)
       <li>Honest limit printed by the tool itself: this measures the <strong>key exchange only</strong>.
         <code>CertificateVerify</code> signatures and WebPKI chains remain classical almost everywhere.</li>
     </ul>
+    <div class="note">Came back <code>no</code> for a host you own? Two optional next steps:
+      <ul>
+        <li><strong>Ask the vendor (free):</strong>
+          <a href="https://voidly.ai/pq-ask.txt?utm_source=voidly-verify-docs&amp;utm_medium=docs&amp;utm_campaign=voidly_verify_pqtls">voidly.ai/pq-ask.txt</a>
+          is a plain-text email you can send as-is — it asks whether the edge negotiates
+          <code>X25519MLKEM768</code> on TLS 1.3 by default, since when, and if not, what the target date is,
+          plus the one-line OpenSSL check. No Voidly pitch in the body.</li>
+        <li><strong>Get a written scan ($49):</strong>
+          <a href="https://voidly.ai/pq-brief?utm_source=voidly-verify-docs&amp;utm_medium=docs&amp;utm_campaign=voidly_verify_pqtls">Pre-Q-Day TLS Readiness Brief</a>
+          — send up to 10 public hostnames, get a two-page PDF within 48 hours with per-host handshake
+          evidence and a 90-day checklist for whoever runs your edge. One-time charge, no account.</li>
+      </ul>
+      Prefer to wire it into CI? The same probe ships as a GitHub Action:
+      <a href="https://github.com/voidly-ai/pq-tls-check-action"><code>voidly-ai/pq-tls-check-action@v1</code></a>.</div>
     <div class="note">Why Voidly cares: Voidly's desktop VPN already runs a triple-hybrid post-quantum
       handshake, and the public site / API endpoints above negotiate <code>X25519MLKEM768</code> today. Run the
       same check against your own estate before the "harvest now, decrypt later" clock runs out —
