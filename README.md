@@ -48,7 +48,7 @@ Or pin the exact release straight from GitHub:
 pip install --no-deps git+https://github.com/voidly-ai/voidly-verify.git
 ```
 
-Prebuilt wheel / sdist are attached to every [Release](https://github.com/voidly-ai/voidly-verify/releases) for offline installs (`pip install --no-deps voidly_verify-0.2.5-py3-none-any.whl`).
+Prebuilt wheel / sdist are attached to every [Release](https://github.com/voidly-ai/voidly-verify/releases) for offline installs (`pip install --no-deps voidly_verify-0.2.6-py3-none-any.whl`).
 
 Or run directly with zero installation:
 
@@ -166,6 +166,7 @@ If your hosts came back `no`, there are two things you can do next, both optiona
 
 - **Ask the vendor (free):** [voidly.ai/pq-ask.txt](https://voidly.ai/pq-ask.txt?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_pqtls) is a plain-text email you can send as-is. It asks three questions — does the edge negotiate `X25519MLKEM768` on TLS 1.3 by default, since when, and if not, what is the target date — and includes the one-line OpenSSL check. No Voidly pitch in the body.
 - **Get a written scan ($49):** [Pre-Q-Day TLS Readiness Brief](https://voidly.ai/pq-brief?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_pqtls) — send up to 10 public hostnames, get a two-page PDF within 48 hours with per-host handshake evidence and a 90-day checklist for whoever runs your edge. One-time Stripe charge, no account.
+- **Keep the answer current ($19/month):** [PQ Watch](https://voidly.ai/pq-ask?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_pqtls) re-runs the same handshakes on the first of each month and emails you what flipped — which endpoints moved to `X25519MLKEM768`, which still answer `X25519`. The $49 brief is included in month one. Cancel anytime, no account to close.
 
 Prefer to wire it into CI? The same probe ships as a GitHub Action: `uses: voidly-ai/pq-tls-check-action@v1` ([source](https://github.com/voidly-ai/pq-tls-check-action)).
 
