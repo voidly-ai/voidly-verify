@@ -48,7 +48,7 @@ Or pin the exact release straight from GitHub:
 pip install --no-deps git+https://github.com/voidly-ai/voidly-verify.git
 ```
 
-Prebuilt wheel / sdist are attached to every [Release](https://github.com/voidly-ai/voidly-verify/releases) for offline installs (`pip install --no-deps voidly_verify-0.2.6-py3-none-any.whl`).
+Prebuilt wheel / sdist are attached to every [Release](https://github.com/voidly-ai/voidly-verify/releases) for offline installs (`pip install --no-deps voidly_verify-0.2.7-py3-none-any.whl`).
 
 Or run directly with zero installation:
 
