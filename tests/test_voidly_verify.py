@@ -30,7 +30,15 @@ from voidly_verify import (
     verify_source_agreement,
     verify_vpn_availability,
 )
-from voidly_verify.cli import CTA_OPT_OUT_ENV, PRO_CTA_LINE, VOIDLY_VPN_UTM, main as cli_main
+from voidly_verify.cli import (
+    CTA_OPT_OUT_ENV,
+    PQ_CLASSICAL_HINT,
+    PQ_FIX_RECEIPT_UTM,
+    PQ_FIX_SAMPLE_UTM,
+    PRO_CTA_LINE,
+    VOIDLY_VPN_UTM,
+    main as cli_main,
+)
 
 SAMPLE_DPI_FINGERPRINTS = [
     {
@@ -704,6 +712,73 @@ class TestPQTLSReadiness(unittest.TestCase):
             with redirect_stdout(bufj):
                 self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com", "--json"]), 0)
             self.assertEqual(json.loads(bufj.getvalue())["hosts_total"], 1)
+        finally:
+            cli.scan_hosts = orig
+
+    def _pq_stub(self, absent: int) -> dict:
+        return {
+            "schema": "voidly-pq-tls-readiness/v1",
+            "scanned_at": "2026-12-28T18:00:00Z",
+            "probe": "openssl s_client -tls1_3 -groups X25519MLKEM768:X25519",
+            "vantage": "single host, single point in time",
+            "hosts_total": 1,
+            "pq_hybrid_ok": 0,
+            "pq_hybrid_absent": absent,
+            "probe_errors": 0,
+            "duration_sec": 0.1,
+            "results": [
+                {
+                    "host": "example.com",
+                    "pq_kex": False,
+                    "group": "X25519",
+                    "tls_version": "TLSv1.3",
+                    "sig_alg": "RSA-PSS",
+                    "error": None,
+                }
+            ],
+        }
+
+    def test_classical_hint_prints_on_redirected_stdout_but_not_json(self) -> None:
+        from voidly_verify import cli
+
+        orig = cli.scan_hosts
+        cli.scan_hosts = lambda *a, **k: self._pq_stub(1)
+        try:
+            # Plain StringIO (not a tty) == CI log: the hint must still appear.
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com"]), 0)
+            out = buf.getvalue()
+            self.assertIn(PQ_CLASSICAL_HINT, out)
+            self.assertIn(PQ_FIX_SAMPLE_UTM, out)
+            self.assertIn(PQ_FIX_RECEIPT_UTM, out)
+
+            # --json must stay pure JSON with no hint.
+            bufj = io.StringIO()
+            with redirect_stdout(bufj):
+                self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com", "--json"]), 0)
+            self.assertNotIn("pq-fix", bufj.getvalue())
+            json.loads(bufj.getvalue())
+
+            # Opt-out env silences it everywhere.
+            with mock.patch.dict(os.environ, {CTA_OPT_OUT_ENV: "1"}):
+                bufo = io.StringIO()
+                with redirect_stdout(bufo):
+                    self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com"]), 0)
+                self.assertNotIn("pq-fix", bufo.getvalue())
+        finally:
+            cli.scan_hosts = orig
+
+    def test_classical_hint_absent_when_no_classical_hosts(self) -> None:
+        from voidly_verify import cli
+
+        orig = cli.scan_hosts
+        cli.scan_hosts = lambda *a, **k: self._pq_stub(0)
+        try:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com"]), 0)
+            self.assertNotIn("pq-fix", buf.getvalue())
         finally:
             cli.scan_hosts = orig
 

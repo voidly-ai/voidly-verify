@@ -153,7 +153,13 @@ Voidly Pre-Q-Day PQ TLS Readiness (hybrid KEX: X25519MLKEM768 + X25519)
 ------------------------------------------------------------------------------
   Limit: hybrid KEX only; CertificateVerify signatures and WebPKI chains are still classical.
   Single vantage point, single point in time.
+
+  One or more hosts above still answer classical-only X25519 (no ML-KEM hybrid KEX).
+  Free worked example, no email: https://voidly.ai/pq-fix/sample?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical
+  Dated before/after record for one hostname ($99 one-time, nothing renews): https://voidly.ai/pq-fix?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical
 ```
+
+The two-line hint at the bottom only appears when at least one host came back classical-only (`pq_hybrid_absent > 0`), and — unlike the pricing footer — it still prints when stdout is piped into CI logs, because that is where a `--fail-on-classical` failure actually gets read. Suppressed by `--json` and by `VOIDLY_VERIFY_NO_CTA=1`.
 
 Honest limits, printed by the tool itself:
 - This checks the **TLS key exchange (KEX) only**. `CertificateVerify` signatures and WebPKI certificate chains remain classical in nearly all deployments.
