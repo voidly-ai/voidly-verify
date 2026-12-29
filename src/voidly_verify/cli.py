@@ -46,8 +46,13 @@ PQ_FIX_RECEIPT_UTM = (
     "https://voidly.ai/pq-fix"
     "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical"
 )
+PQ_AUDIT_UTM = (
+    "https://voidly.ai/pq-audit"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical"
+)
 PQ_CLASSICAL_HINT = (
     "  One or more hosts above still answer classical-only X25519 (no ML-KEM hybrid KEX).\n"
+    f"  Free instant self-serve audit for any host, no email: {PQ_AUDIT_UTM}\n"
     f"  Free worked example, no email: {PQ_FIX_SAMPLE_UTM}\n"
     f"  Dated before/after record for one hostname ($99 one-time, nothing renews): {PQ_FIX_RECEIPT_UTM}"
 )
