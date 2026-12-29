@@ -48,7 +48,7 @@ Or pin the exact release straight from GitHub:
 pip install --no-deps git+https://github.com/voidly-ai/voidly-verify.git
 ```
 
-Prebuilt wheel / sdist are attached to every [Release](https://github.com/voidly-ai/voidly-verify/releases) for offline installs (`pip install --no-deps voidly_verify-0.2.6-py3-none-any.whl`).
+Prebuilt wheel / sdist are attached to every [Release](https://github.com/voidly-ai/voidly-verify/releases) for offline installs (`pip install --no-deps voidly_verify-0.2.7-py3-none-any.whl`).
 
 Or run directly with zero installation:
 
@@ -153,7 +153,14 @@ Voidly Pre-Q-Day PQ TLS Readiness (hybrid KEX: X25519MLKEM768 + X25519)
 ------------------------------------------------------------------------------
   Limit: hybrid KEX only; CertificateVerify signatures and WebPKI chains are still classical.
   Single vantage point, single point in time.
+
+  One or more hosts above still answer classical-only X25519 (no ML-KEM hybrid KEX).
+  Free instant self-serve audit for any host, no email: https://voidly.ai/pq-audit?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical
+  Free worked example, no email: https://voidly.ai/pq-fix/sample?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical
+  Dated before/after record for one hostname ($99 one-time, nothing renews): https://voidly.ai/pq-fix?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical
 ```
+
+The two-line hint at the bottom only appears when at least one host came back classical-only (`pq_hybrid_absent > 0`), and — unlike the pricing footer — it still prints when stdout is piped into CI logs, because that is where a `--fail-on-classical` failure actually gets read. Suppressed by `--json` and by `VOIDLY_VERIFY_NO_CTA=1`.
 
 Honest limits, printed by the tool itself:
 - This checks the **TLS key exchange (KEX) only**. `CertificateVerify` signatures and WebPKI certificate chains remain classical in nearly all deployments.
@@ -164,11 +171,14 @@ Options: `--workers` (default 12), `--probe-timeout` (default 9s), `--openssl` (
 
 If your hosts came back `no`, there are two things you can do next, both optional.
 
+- **Re-check one host instantly (free, no email):** [voidly.ai/pq-audit](https://voidly.ai/pq-audit?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_pqtls) runs the same probe server-side, prints the negotiated group and the exact OpenSSL command to reproduce it, and returns an exit-code verdict you can paste into a ticket.
 - **Ask the vendor (free):** [voidly.ai/pq-ask.txt](https://voidly.ai/pq-ask.txt?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_pqtls) is a plain-text email you can send as-is. It asks three questions — does the edge negotiate `X25519MLKEM768` on TLS 1.3 by default, since when, and if not, what is the target date — and includes the one-line OpenSSL check. No Voidly pitch in the body.
 - **Get a written scan ($49):** [Pre-Q-Day TLS Readiness Brief](https://voidly.ai/pq-brief?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_pqtls) — send up to 10 public hostnames, get a two-page PDF within 48 hours with per-host handshake evidence and a 90-day checklist for whoever runs your edge. One-time Stripe charge, no account.
 - **Keep the answer current ($19/month):** [PQ Watch](https://voidly.ai/pq-ask?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_pqtls) re-runs the same handshakes on the first of each month and emails you what flipped — which endpoints moved to `X25519MLKEM768`, which still answer `X25519`. The $49 brief is included in month one. Cancel anytime, no account to close.
+- **Already shipped the fix and need a dated *after* ($99, one-time):** [Voidly Fix Receipt](https://voidly.ai/pq-fix?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_fixreceipt) re-measures **one** hostname with the same TLS 1.3 handshake and returns a dated before/after record — negotiated group (`X25519MLKEM768` vs `X25519`), TLS version, certificate signature algorithm, and the exact command to re-run both rows yourself. Read the whole thing free, rendered in full for `cloudflare.com` and `github.com`, at [voidly.ai/pq-fix/sample](https://voidly.ai/pq-fix/sample?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_fixreceipt) — no email, no payment. One-time, nothing renews, fulfilled within 48 hours of the hostname arriving. It is a dated measurement, not an audit or a compliance certificate: if your host still answers `X25519`, the receipt says exactly that.
 
 Prefer to wire it into CI? The same probe ships as a GitHub Action: `uses: voidly-ai/pq-tls-check-action@v1` ([source](https://github.com/voidly-ai/pq-tls-check-action)).
+- **See it live (free):** [voidly.ai/pq-audit](https://voidly.ai/pq-audit?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_audit) is a free, no-email self-serve PQ audit — paste a hostname (or open `/pq-audit/<host>`) and it runs the same TLS 1.3 handshake, shows the negotiated group, and prints the exact command plus exit-code verdict to reproduce it. No account, no payment.
 - **See it live (free):** [voidly.ai/pq-scorecard](https://voidly.ai/pq-scorecard?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_scorecard) runs the same handshake against 82 public hosts and publishes the dated breakdown: 68 negotiate hybrid `X25519MLKEM768`, 9 still answer classical-only, 5 are unreachable from the probe, and 0 present a post-quantum signature. A host that negotiates hybrid can take the dataset-bound badge (`badge.svg?host=yourhost.com`); hosts outside the scan get a grey "not in scan" state, so the badge only renders for a real result.
 
 ---

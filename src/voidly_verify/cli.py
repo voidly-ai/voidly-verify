@@ -38,6 +38,24 @@ PRO_CTA_LINE = (
     "Voidly Secure VPN — post-quantum desktop client, 2-hop routing, cancel anytime: "
     f"{VOIDLY_VPN_UTM}"
 )
+PQ_FIX_SAMPLE_UTM = (
+    "https://voidly.ai/pq-fix/sample"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical"
+)
+PQ_FIX_RECEIPT_UTM = (
+    "https://voidly.ai/pq-fix"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical"
+)
+PQ_AUDIT_UTM = (
+    "https://voidly.ai/pq-audit"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical"
+)
+PQ_CLASSICAL_HINT = (
+    "  One or more hosts above still answer classical-only X25519 (no ML-KEM hybrid KEX).\n"
+    f"  Free instant self-serve audit for any host, no email: {PQ_AUDIT_UTM}\n"
+    f"  Free worked example, no email: {PQ_FIX_SAMPLE_UTM}\n"
+    f"  Dated before/after record for one hostname ($99 one-time, nothing renews): {PQ_FIX_RECEIPT_UTM}"
+)
 
 
 def _emit_json(data: Any) -> None:
@@ -52,18 +70,38 @@ def _stdout_is_interactive() -> bool:
         return False
 
 
+def _cta_allowed() -> bool:
+    """True unless the operator opted out via VOIDLY_VERIFY_NO_CTA."""
+    return os.environ.get(CTA_OPT_OUT_ENV, "").strip() in ("", "0")
+
+
 def _print_pro_cta() -> None:
     """Print one quiet footer line pointing to Voidly plans.
 
     Human terminals only: skipped for --json output, whenever stdout is
     redirected (pipes, CI logs, cron mail), and when VOIDLY_VERIFY_NO_CTA is set.
     """
-    if os.environ.get(CTA_OPT_OUT_ENV, "").strip() not in ("", "0"):
+    if not _cta_allowed():
         return
     if not _stdout_is_interactive():
         return
     print("")
     print(PRO_CTA_LINE)
+
+
+def _print_pq_classical_hint(payload: dict[str, Any]) -> None:
+    """Point classical-only scan results at the free specimen and the paid Fix Receipt.
+
+    Unlike the pricing footer this also prints when stdout is redirected, because
+    CI logs are where `pq-tls --fail-on-classical` failures actually get read.
+    Skipped for --json output and when VOIDLY_VERIFY_NO_CTA is set.
+    """
+    if not _cta_allowed():
+        return
+    if not payload.get("pq_hybrid_absent"):
+        return
+    print("")
+    print(PQ_CLASSICAL_HINT)
 
 
 def _cmd_audit(args: argparse.Namespace) -> int:
@@ -463,6 +501,7 @@ def _cmd_pq_tls(args: argparse.Namespace) -> int:
         print("-" * 78)
         print("  Limit: hybrid KEX only; CertificateVerify signatures and WebPKI chains are still classical.")
         print("  Single vantage point, single point in time.")
+        _print_pq_classical_hint(payload)
         _print_pro_cta()
 
     if args.fail_on_classical and payload["pq_hybrid_absent"] > 0:
