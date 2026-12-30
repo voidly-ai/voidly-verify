@@ -1,0 +1,34 @@
+# Copy this file into your own repo to keep a dated record of whether your
+# endpoints still negotiate a post-quantum hybrid key exchange.
+# Uses the published composite Action (voidly-ai/pq-tls-check-action@v1).
+name: pq-tls-readiness
+
+on:
+  workflow_dispatch:
+    inputs:
+      hosts:
+        description: 'Space-separated hostnames to probe'
+        required: false
+        default: 'voidly.ai api.voidly.ai'
+  schedule:
+    # First of every month, 06:17 UTC — a dated row per month in your Actions history.
+    - cron: '17 6 1 * *'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - id: pq
+        uses: voidly-ai/pq-tls-check-action@v1
+        with:
+          hosts: ${{ github.event.inputs.hosts || 'voidly.ai api.voidly.ai' }}
+          # 'true' fails the job when any host answers classical-only.
+          fail-on-classical: 'false'
+      - name: Print counts
+        run: |
+          echo "hybrid=${{ steps.pq.outputs.hybrid }}"
+          echo "classical=${{ steps.pq.outputs.classical }}"
+          echo "failed=${{ steps.pq.outputs.failed }}"

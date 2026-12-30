@@ -50,10 +50,25 @@ PQ_AUDIT_UTM = (
     "https://voidly.ai/pq-audit"
     "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical"
 )
+PQ_PATCH_UTM = (
+    "https://voidly.ai/pq-patch"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical"
+)
+PQ_RECEIPT_UTM = (
+    "https://voidly.ai/pq-receipt"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_receipt"
+)
+PQ_SHIELD_UTM = (
+    "https://voidly.ai/pq-fix"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=shield29#shield"
+)
 PQ_CLASSICAL_HINT = (
     "  One or more hosts above still answer classical-only X25519 (no ML-KEM hybrid KEX).\n"
     f"  Free instant self-serve audit for any host, no email: {PQ_AUDIT_UTM}\n"
+    f"  Free 7-command patch recipe and the dated gap list, no email: {PQ_PATCH_UTM}\n"
     f"  Free worked example, no email: {PQ_FIX_SAMPLE_UTM}\n"
+    f"  Instant dated receipt for one hostname, no email ($9 one-time, renders the second you pay): {PQ_RECEIPT_UTM}\n"
+    f"  Not shipping the fix yet? Dated one-hostname baseline + before/after, Shield Pass ($29 one-time, 48h): {PQ_SHIELD_UTM}\n"
     f"  Dated before/after record for one hostname ($99 one-time, nothing renews): {PQ_FIX_RECEIPT_UTM}"
 )
 
