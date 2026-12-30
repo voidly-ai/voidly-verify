@@ -159,6 +159,7 @@ Voidly Pre-Q-Day PQ TLS Readiness (hybrid KEX: X25519MLKEM768 + X25519)
   Free 7-command patch recipe and the dated gap list, no email: https://voidly.ai/pq-patch?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical
   Free worked example, no email: https://voidly.ai/pq-fix/sample?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical
   Instant dated receipt for one hostname, no email ($9 one-time, renders the second you pay): https://voidly.ai/pq-receipt?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_receipt
+  Not shipping the fix yet? Dated one-hostname baseline + before/after, Shield Pass ($29 one-time, 48h): https://voidly.ai/pq-fix?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=shield29#shield
   Dated before/after record for one hostname ($99 one-time, nothing renews): https://voidly.ai/pq-fix?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical
 ```
 

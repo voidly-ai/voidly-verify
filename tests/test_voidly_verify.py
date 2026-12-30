@@ -33,6 +33,7 @@ from voidly_verify import (
 from voidly_verify.cli import (
     CTA_OPT_OUT_ENV,
     PQ_CLASSICAL_HINT,
+    PQ_SHIELD_UTM,
     PQ_FIX_RECEIPT_UTM,
     PQ_FIX_SAMPLE_UTM,
     PRO_CTA_LINE,
@@ -752,6 +753,8 @@ class TestPQTLSReadiness(unittest.TestCase):
             self.assertIn(PQ_CLASSICAL_HINT, out)
             self.assertIn(PQ_FIX_SAMPLE_UTM, out)
             self.assertIn(PQ_FIX_RECEIPT_UTM, out)
+            self.assertIn(PQ_SHIELD_UTM, out)
+            self.assertIn("Shield Pass ($29", out)
 
             # --json must stay pure JSON with no hint.
             bufj = io.StringIO()
