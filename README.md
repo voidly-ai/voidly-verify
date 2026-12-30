@@ -156,11 +156,13 @@ Voidly Pre-Q-Day PQ TLS Readiness (hybrid KEX: X25519MLKEM768 + X25519)
 
   One or more hosts above still answer classical-only X25519 (no ML-KEM hybrid KEX).
   Free instant self-serve audit for any host, no email: https://voidly.ai/pq-audit?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical
+  Free 7-command patch recipe and the dated gap list, no email: https://voidly.ai/pq-patch?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical
   Free worked example, no email: https://voidly.ai/pq-fix/sample?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical
+  Instant dated receipt for one hostname, no email ($9 one-time, renders the second you pay): https://voidly.ai/pq-receipt?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_receipt
   Dated before/after record for one hostname ($99 one-time, nothing renews): https://voidly.ai/pq-fix?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical
 ```
 
-The two-line hint at the bottom only appears when at least one host came back classical-only (`pq_hybrid_absent > 0`), and — unlike the pricing footer — it still prints when stdout is piped into CI logs, because that is where a `--fail-on-classical` failure actually gets read. Suppressed by `--json` and by `VOIDLY_VERIFY_NO_CTA=1`.
+The hint block at the bottom only appears when at least one host came back classical-only (`pq_hybrid_absent > 0`), and — unlike the pricing footer — it still prints when stdout is piped into CI logs, because that is where a `--fail-on-classical` failure actually gets read. Suppressed by `--json` and by `VOIDLY_VERIFY_NO_CTA=1`.
 
 Honest limits, printed by the tool itself:
 - This checks the **TLS key exchange (KEX) only**. `CertificateVerify` signatures and WebPKI certificate chains remain classical in nearly all deployments.
@@ -180,6 +182,14 @@ If your hosts came back `no`, there are two things you can do next, both optiona
 Prefer to wire it into CI? The same probe ships as a GitHub Action: `uses: voidly-ai/pq-tls-check-action@v1` ([source](https://github.com/voidly-ai/pq-tls-check-action)).
 - **See it live (free):** [voidly.ai/pq-audit](https://voidly.ai/pq-audit?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_audit) is a free, no-email self-serve PQ audit — paste a hostname (or open `/pq-audit/<host>`) and it runs the same TLS 1.3 handshake, shows the negotiated group, and prints the exact command plus exit-code verdict to reproduce it. No account, no payment.
 - **See it live (free):** [voidly.ai/pq-scorecard](https://voidly.ai/pq-scorecard?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_scorecard) runs the same handshake against 82 public hosts and publishes the dated breakdown: 68 negotiate hybrid `X25519MLKEM768`, 9 still answer classical-only, 5 are unreachable from the probe, and 0 present a post-quantum signature. A host that negotiates hybrid can take the dataset-bound badge (`badge.svg?host=yourhost.com`); hosts outside the scan get a grey "not in scan" state, so the badge only renders for a real result.
+
+### Free pages for the gap `pq-tls` just found (no email, no signup)
+
+- **The dated gap list:** [voidly.ai/pq-gaps](https://voidly.ai/pq-gaps?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_ladder) — every measured endpoint that still answers classical-only, by name, with the certificate signature it actually presented.
+- **The 7-command patch recipe:** [voidly.ai/pq-patch](https://voidly.ai/pq-patch?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_ladder) — baseline row, OpenSSL check, the one config line, the reload, and the dated after-row that proves it. Copy it, run it, keep the output.
+- **When the certificate renews:** [voidly.ai/pq-expiry](https://voidly.ai/pq-expiry?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_ladder) — expiry dates for the classical-only endpoints; a renewal is the cheapest moment to add a hybrid group in the same config push.
+- **Instant, $9, no email:** [voidly.ai/pq-receipt](https://voidly.ai/pq-receipt?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_receipt9) — type a hostname, pay $9, and the dated receipt renders in the same page the second you pay. No email address, no account, no 48-hour wait. It states the exact change to make on your TLS terminator (nginx, HAProxy, Envoy, Caddy, Cloudflare), the one command that turns it into a dated after, and what it does **not** claim (session key only, one vantage point, not a certification).
+- **If you'd rather have it dated for you:** [Shield Pass, $29 one-time](https://voidly.ai/shield-pass?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_ladder) (one hostname baseline, 48h) or the [signed PQ Readiness Report, $299 one-time](https://voidly.ai/pq-report?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_ladder) (1–15 hostnames, written as the 7-field answer block a reviewer accepts). Both are dated measurements of scanner output — not certifications and not a guarantee of security.
 
 ---
 
