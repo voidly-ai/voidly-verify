@@ -1,0 +1,3764 @@
+{
+  "schema": "voidly-verify-snapshot/v1",
+  "captured_at_utc": "2026-12-30T19:17:50Z",
+  "base_url": "https://api.voidly.ai",
+  "section_sha256": {
+    "health": "7d756e8bba9b448b9115c303fc64e5e908ba4ffe29f088ba11a251e68ccf6374",
+    "vpn_availability": "4f4a4385565b9a663a8787d38c2ac2726f6456c25016cbbe8ec2449e7b6a7a77",
+    "censorship_index": "bd20a1edf488e2f4b17295f052addddf990ee6c5dbc288d12b9011d97a8d25cc",
+    "dpi_fingerprints": "10a45bd85f9f51b9665f2458c1ea7a297d10e424a27fac0142e0450472373552",
+    "evasion_leaderboard": "ef9c94ad37170ca8a1ee7827e436c18899fbf9261ec303fc12c9bff40234ca11",
+    "source_agreement": "f0c698d243b0d8f9322c25b8d8219048d7e2c865438cb54eeba484fe198a447e",
+    "network_depth": "a91e42d4e2a226c01136fee97b0498259c8620e765811932f6b3fa66bbef62ad"
+  },
+  "sections": {
+    "health": {
+      "status": "healthy",
+      "timestamp": "2026-12-30T19:17:38.959Z",
+      "services": {
+        "ml": {
+          "status": "healthy",
+          "code": 200
+        },
+        "data": {
+          "status": "healthy",
+          "code": 200
+        }
+      },
+      "worker": {
+        "version": "2.0.0",
+        "version_id": "8e24570c-4885-4427-b958-d14d397a2812",
+        "region": "cloudflare-edge"
+      }
+    },
+    "vpn_availability": {
+      "schema": "voidly-vpn-availability/v1",
+      "observed_at": "2026-12-30T19:17:41.181Z",
+      "fresh_for_seconds": 15,
+      "scope": "node-control-health",
+      "status": "available",
+      "regions": [
+        {
+          "id": "eu-west-1",
+          "city": "Frankfurt",
+          "country": "Germany",
+          "status": "available"
+        },
+        {
+          "id": "us-east-1",
+          "city": "New York",
+          "country": "United States",
+          "status": "available"
+        },
+        {
+          "id": "ap-south-1",
+          "city": "Bangalore",
+          "country": "India",
+          "status": "available"
+        },
+        {
+          "id": "ap-northeast-1",
+          "city": "Tokyo",
+          "country": "Japan",
+          "status": "available"
+        },
+        {
+          "id": "ap-southeast-1",
+          "city": "Singapore",
+          "country": "Singapore",
+          "status": "available"
+        },
+        {
+          "id": "eu-west-2",
+          "city": "London",
+          "country": "United Kingdom",
+          "status": "available"
+        },
+        {
+          "id": "us-central-1",
+          "city": "Chicago",
+          "country": "United States",
+          "status": "available"
+        },
+        {
+          "id": "ca-central-1",
+          "city": "Toronto",
+          "country": "Canada",
+          "status": "available"
+        },
+        {
+          "id": "na-south-1",
+          "city": "Mexico City",
+          "country": "Mexico",
+          "status": "available"
+        },
+        {
+          "id": "ap-southeast-2",
+          "city": "Sydney",
+          "country": "Australia",
+          "status": "available"
+        },
+        {
+          "id": "eu-west-3",
+          "city": "Amsterdam",
+          "country": "Netherlands",
+          "status": "available"
+        },
+        {
+          "id": "sa-east-1",
+          "city": "São Paulo",
+          "country": "Brazil",
+          "status": "available"
+        },
+        {
+          "id": "eu-south-1",
+          "city": "Madrid",
+          "country": "Spain",
+          "status": "available"
+        },
+        {
+          "id": "ap-northeast-2",
+          "city": "Seoul",
+          "country": "South Korea",
+          "status": "available"
+        },
+        {
+          "id": "af-south-1",
+          "city": "Johannesburg",
+          "country": "South Africa",
+          "status": "available"
+        }
+      ]
+    },
+    "censorship_index": {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "name": "Voidly Global Censorship Index",
+      "description": "Rolling-window global internet censorship rankings based on OONI network measurements. Country ingestionAsOf clocks give per-country ingestion freshness; dataAsOf is only the newest such clock.",
+      "url": "https://voidly.ai/censorship-index",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "dateModified": "2026-12-30T19:17:42.442Z",
+      "version": "2026.12.30",
+      "dataset_version": "2026.12.30",
+      "generated_at_utc": "2026-12-30T19:17:42.442Z",
+      "dataAsOf": "2026-12-30T18:30:21.000Z",
+      "dataAsOfNote": "Newest per-country ingestion stamp, not proof that every country is fresh. Each country row has ingestionAsOf; none is a measurement observation time. `dateModified` and `generated_at_utc` are serve times.",
+      "dataAgeHours": 0.8,
+      "dataStale": false,
+      "freshness": {
+        "status": "current",
+        "ageHours": 0.8,
+        "staleAfterHours": 48,
+        "note": "The newest ingestion (dataAsOf) is 0.8 h old, within the 48 h limit. Per-country ingestionAsOf can be older; check a country before citing it."
+      },
+      "dataSource": "live_ooni",
+      "scoring": {
+        "scoringVersion": "2026.10-eb-k10-w7",
+        "method": "ooni_anomaly_rate_7d_shrunk_empirical_bayes",
+        "windowDays": 7,
+        "windowBasis": "Seven days, from the upstream aggregation source (intelligence/src/services/ooni.ts windowStart). The deployed upstream service does not report its window, so this is the source value, not a live readback. Until 2026-10-19 this index was mislabelled as a 30-day window (method ooni_anomaly_rate_30d_shrunk_empirical_bayes, scoringVersion 2026.08-eb-k10); the scores were the same.",
+        "previousIdentifiers": {
+          "method": "ooni_anomaly_rate_30d_shrunk_empirical_bayes",
+          "scoringVersion": "2026.08-eb-k10",
+          "until": "2026-10-19"
+        },
+        "formula": "score = round(100 * anomalyRate * n / (n + 10))",
+        "shrinkK": 10,
+        "levelBasis": "level is derived from the unrounded shrunk rate (severe >= 0.7, high >= 0.5, medium >= 0.25, low >= 0.1, else free) — NOT from the rounded integer score. A country with samples: 0 is \"unmeasured\", never \"free\".",
+        "levelValues": [
+          "severe",
+          "high",
+          "medium",
+          "low",
+          "free",
+          "unmeasured"
+        ],
+        "unmeasuredMeaning": "samples: 0 means OONI published NO measurements for this country in the 7-day window. That is the absence of evidence, not evidence of absence, so such rows are level \"unmeasured\" and are excluded from summary.freeCount. Before 2026-08-29 they were published as \"free\" — North Korea, Eritrea, the Bahamas and Nicaragua were all served as free countries on zero measurements.",
+        "rankTieBreak": "shrunkRate desc, then samples desc, then code asc — a total order, identical in every distribution",
+        "lowConfidenceBelowSamples": 30,
+        "appliesTo": [
+          "https://api.voidly.ai/data/censorship-index.json",
+          "https://api.voidly.ai/data/censorship-index.csv"
+        ],
+        "changedAt": "2026-08-29",
+        "changedFields": {
+          "https://api.voidly.ai/data/censorship-index.json": {
+            "unchanged": [
+              "score",
+              "samples",
+              "country set"
+            ],
+            "changed": [
+              "rank",
+              "level"
+            ],
+            "detail": "score: 0 of 130 rows changed — byte-identical to what was served before. rank: 108 of 130 changed, 50 of them toward rank 1, entirely within groups whose score did not move (largest: SE 121 to 95, LT 86 to 61, SI 91 to 64, all at score 1-2; among rows scoring 10 or above only HN 9 to 8 and IR 8 to 9 swap). level: 4 of 130 changed, all of them zero-measurement rows moving from \"free\" to \"unmeasured\" — see unmeasuredMeaning."
+          },
+          "https://api.voidly.ai/data/censorship-index.csv": {
+            "unchanged": [
+              "samples",
+              "country set",
+              "columns 1-8 by name, order and meaning"
+            ],
+            "changed": [
+              "rank",
+              "score",
+              "level",
+              "4 columns appended"
+            ],
+            "detail": "score: 12 of 130 rows changed, every one DOWNWARD (largest TM 50 to 8). level: 3 changed downward (TM high to free, DZ and PK low to free) plus the 4 zero-measurement rows to \"unmeasured\". Any row taken from this file before 2026-08-29 should be re-fetched. Four columns were appended (raw_anomaly_rate, shrunk_rate, low_confidence, scoring_version); a reader that pins the column COUNT at 8 will reject the file, one that reads by position or header name will not."
+          }
+        },
+        "changeNote": "Before 2026-08-29 the CSV distribution published the UNSHRUNK anomaly rate while the JSON published the shrunk one, and the two sorted differently. Turkmenistan was served as rank 1 / score 50 / high in the CSV on 2 measurements; its shrunk score is 8 / free. 12 scores, 3 levels and 124 ranks disagreed between the two files. Both are now computed once. NO SCORE OR LEVEL MOVED UPWARD IN EITHER FILE — verified against the full live 130-country corpus. BOTH distributions changed, not only the CSV: the CSV s scores and levels moved down, and the JSON s `rank` changed for 108 of 130 rows because ties on the rounded score used to be broken by upstream array order. See `changedFields` for the per-distribution breakdown. A consumer that stored `rank` from EITHER file should re-fetch."
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Voidly Research",
+        "url": "https://voidly.ai"
+      },
+      "metadata": {
+        "totalCountries": 130,
+        "totalSamples": 11432222,
+        "totalSamplesBasis": "derived: sum of countries[].samples (OONI measurementCount) over the rolling 7-day live window. Not floored, not padded, not a constant.",
+        "liveWindowMeasurements": 11432222,
+        "samplesInput": {
+          "basis": "Since 2026-10-25 (batch 49): for each country, the OONI measurements for the index tests summed over the UTC days in the window, using every complete hour the ML host retrieved through its shared, budgeted OONI client (no other OONI request is made). The current day holds only its complete hours so far.",
+          "changedAt": "2026-10-25",
+          "before": "Until 2026-10-25 the upstream stored ONE HOUR per test per day: OONI answered its 7-day query in hourly cells, and the sync keyed rows by day, so each hour overwrote the last and every day kept its final hour. samples were then a small fraction of the measurements and each rate described that last hour (measured 2026-10-25 over the same three days: US 22,675 served vs 694,230, about 1/31; DE 15,938 vs 262,118, 1/16; CN 277 vs 111,514, 1/400). The scoring formula did not change; its input did. Compare samples and rates across this date with care."
+        },
+        "liveWindowDays": 7,
+        "ooniCorpus": "OONI public raw measurement corpus (aggregated source; this archive's specific input was never counted, so no size is stated)",
+        "historicalRecords": null,
+        "dataSources": [
+          "OONI"
+        ],
+        "dataWindow": "7-day OONI scoring window",
+        "updateFrequency": null,
+        "modelVersion": null,
+        "modelF1": null,
+        "modelNote": "This index route does not read a model artifact or evaluation. Read the serving classifier and its LOCO mean F1 at /v1/classifier/info; check forecast evaluation separately at /v1/sentinel/accuracy and /v1/shutdown-risk/info.",
+        "modelInfoUrl": "/v1/classifier/info",
+        "forecastAccuracyUrl": "/v1/sentinel/accuracy",
+        "lastUpdated": "2026-12-30T19:17:42.442Z"
+      },
+      "summary": {
+        "severeCount": 0,
+        "highCount": 1,
+        "mediumCount": 3,
+        "lowCount": 13,
+        "freeCount": 108,
+        "unmeasuredCount": 5,
+        "countsBasis": "severe/high/medium/low/free/unmeasured partition countries[] by `level` and sum to metadata.totalCountries. `unmeasuredCount` is zero-measurement countries, which are NOT free — see scoring.unmeasuredMeaning."
+      },
+      "countries": [
+        {
+          "rank": 1,
+          "country": "China",
+          "code": "CN",
+          "score": 51,
+          "level": "high",
+          "trend": "stable",
+          "samples": 240385,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Web Access",
+            "Telegram",
+            "Tor",
+            "WhatsApp",
+            "Signal"
+          ],
+          "shrunkRate": 0.5059256640113147,
+          "rawAnomalyRate": 0.5059467104852632,
+          "lowConfidence": false
+        },
+        {
+          "rank": 2,
+          "country": "Slovakia",
+          "code": "SK",
+          "score": 35,
+          "level": "medium",
+          "trend": "stable",
+          "samples": 58624,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Web Access"
+          ],
+          "shrunkRate": 0.35390728928607973,
+          "rawAnomalyRate": 0.3539676582969432,
+          "lowConfidence": false
+        },
+        {
+          "rank": 3,
+          "country": "Cuba",
+          "code": "CU",
+          "score": 32,
+          "level": "medium",
+          "trend": "stable",
+          "samples": 4596,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Web Access",
+            "Signal",
+            "Tor",
+            "WhatsApp"
+          ],
+          "shrunkRate": 0.32435953104646115,
+          "rawAnomalyRate": 0.32506527415143605,
+          "lowConfidence": false
+        },
+        {
+          "rank": 4,
+          "country": "Russia",
+          "code": "RU",
+          "score": 31,
+          "level": "medium",
+          "trend": "stable",
+          "samples": 1328147,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Signal",
+            "Telegram",
+            "Tor",
+            "WhatsApp",
+            "Web Access"
+          ],
+          "shrunkRate": 0.3052086462669699,
+          "rawAnomalyRate": 0.30521094427047607,
+          "lowConfidence": false
+        },
+        {
+          "rank": 5,
+          "country": "Egypt",
+          "code": "EG",
+          "score": 19,
+          "level": "low",
+          "trend": "stable",
+          "samples": 111590,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Tor"
+          ],
+          "shrunkRate": 0.18767921146953404,
+          "rawAnomalyRate": 0.18769603011022493,
+          "lowConfidence": false
+        },
+        {
+          "rank": 6,
+          "country": "Iran",
+          "code": "IR",
+          "score": 15,
+          "level": "low",
+          "trend": "stable",
+          "samples": 127700,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Signal",
+            "Telegram",
+            "Tor",
+            "WhatsApp"
+          ],
+          "shrunkRate": 0.1500743872836896,
+          "rawAnomalyRate": 0.15008613938919343,
+          "lowConfidence": false
+        },
+        {
+          "rank": 7,
+          "country": "Venezuela",
+          "code": "VE",
+          "score": 15,
+          "level": "low",
+          "trend": "stable",
+          "samples": 640891,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.14915876242976683,
+          "rawAnomalyRate": 0.1491610897953006,
+          "lowConfidence": false
+        },
+        {
+          "rank": 8,
+          "country": "Belarus",
+          "code": "BY",
+          "score": 14,
+          "level": "low",
+          "trend": "stable",
+          "samples": 50427,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Tor",
+            "http_invalid_request_line"
+          ],
+          "shrunkRate": 0.14162222178162856,
+          "rawAnomalyRate": 0.14165030638348503,
+          "lowConfidence": false
+        },
+        {
+          "rank": 9,
+          "country": "Myanmar",
+          "code": "MM",
+          "score": 14,
+          "level": "low",
+          "trend": "stable",
+          "samples": 49471,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Signal",
+            "Tor",
+            "WhatsApp"
+          ],
+          "shrunkRate": 0.13774984337422444,
+          "rawAnomalyRate": 0.13777768793838815,
+          "lowConfidence": false
+        },
+        {
+          "rank": 10,
+          "country": "Oman",
+          "code": "OM",
+          "score": 13,
+          "level": "low",
+          "trend": "stable",
+          "samples": 10175,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_header_field_manipulation",
+            "http_invalid_request_line",
+            "Signal"
+          ],
+          "shrunkRate": 0.1337260677466863,
+          "rawAnomalyRate": 0.13385749385749385,
+          "lowConfidence": false
+        },
+        {
+          "rank": 11,
+          "country": "Cambodia",
+          "code": "KH",
+          "score": 13,
+          "level": "low",
+          "trend": "stable",
+          "samples": 14886,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Signal",
+            "Tor",
+            "WhatsApp"
+          ],
+          "shrunkRate": 0.13010204081632654,
+          "rawAnomalyRate": 0.1301894397420395,
+          "lowConfidence": false
+        },
+        {
+          "rank": 12,
+          "country": "UAE",
+          "code": "AE",
+          "score": 13,
+          "level": "low",
+          "trend": "stable",
+          "samples": 11689,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Telegram",
+            "Tor"
+          ],
+          "shrunkRate": 0.12676297119411917,
+          "rawAnomalyRate": 0.12687141757207632,
+          "lowConfidence": false
+        },
+        {
+          "rank": 13,
+          "country": "Afghanistan",
+          "code": "AF",
+          "score": 12,
+          "level": "low",
+          "trend": "stable",
+          "samples": 3885,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.12272143774069319,
+          "rawAnomalyRate": 0.12303732303732304,
+          "lowConfidence": false
+        },
+        {
+          "rank": 14,
+          "country": "Yemen",
+          "code": "YE",
+          "score": 12,
+          "level": "low",
+          "trend": "stable",
+          "samples": 15235,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.12226959658904558,
+          "rawAnomalyRate": 0.12234985231375123,
+          "lowConfidence": false
+        },
+        {
+          "rank": 15,
+          "country": "Kazakhstan",
+          "code": "KZ",
+          "score": 12,
+          "level": "low",
+          "trend": "stable",
+          "samples": 85044,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.1187480894490559,
+          "rawAnomalyRate": 0.11876205258454448,
+          "lowConfidence": false
+        },
+        {
+          "rank": 16,
+          "country": "Tanzania",
+          "code": "TZ",
+          "score": 11,
+          "level": "low",
+          "trend": "stable",
+          "samples": 19369,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Telegram",
+            "Signal",
+            "http_header_field_manipulation"
+          ],
+          "shrunkRate": 0.10949997419887507,
+          "rawAnomalyRate": 0.10955650782177706,
+          "lowConfidence": false
+        },
+        {
+          "rank": 17,
+          "country": "Pakistan",
+          "code": "PK",
+          "score": 10,
+          "level": "low",
+          "trend": "stable",
+          "samples": 78218,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Signal",
+            "Telegram",
+            "Tor"
+          ],
+          "shrunkRate": 0.10046274991051797,
+          "rawAnomalyRate": 0.10047559385307729,
+          "lowConfidence": false
+        },
+        {
+          "rank": 18,
+          "country": "Tunisia",
+          "code": "TN",
+          "score": 10,
+          "level": "free",
+          "trend": "stable",
+          "samples": 1781,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_invalid_request_line"
+          ],
+          "shrunkRate": 0.09826912339475154,
+          "rawAnomalyRate": 0.09882088714205503,
+          "lowConfidence": false
+        },
+        {
+          "rank": 19,
+          "country": "Saudi Arabia",
+          "code": "SA",
+          "score": 9,
+          "level": "free",
+          "trend": "stable",
+          "samples": 39477,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.09476536581659786,
+          "rawAnomalyRate": 0.09478937102616714,
+          "lowConfidence": false
+        },
+        {
+          "rank": 20,
+          "country": "Jordan",
+          "code": "JO",
+          "score": 9,
+          "level": "free",
+          "trend": "stable",
+          "samples": 43240,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Telegram",
+            "Tor"
+          ],
+          "shrunkRate": 0.08839306358381503,
+          "rawAnomalyRate": 0.08841350601295098,
+          "lowConfidence": false
+        },
+        {
+          "rank": 21,
+          "country": "Vietnam",
+          "code": "VN",
+          "score": 8,
+          "level": "free",
+          "trend": "stable",
+          "samples": 36993,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Tor"
+          ],
+          "shrunkRate": 0.08304732048752805,
+          "rawAnomalyRate": 0.08306976995647826,
+          "lowConfidence": false
+        },
+        {
+          "rank": 22,
+          "country": "Turkey",
+          "code": "TR",
+          "score": 8,
+          "level": "free",
+          "trend": "stable",
+          "samples": 134647,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.08291436761549714,
+          "rawAnomalyRate": 0.08292052552229162,
+          "lowConfidence": false
+        },
+        {
+          "rank": 23,
+          "country": "Brazil",
+          "code": "BR",
+          "score": 8,
+          "level": "free",
+          "trend": "stable",
+          "samples": 440541,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.08259429668755716,
+          "rawAnomalyRate": 0.08259617152546528,
+          "lowConfidence": false
+        },
+        {
+          "rank": 24,
+          "country": "Iraq",
+          "code": "IQ",
+          "score": 8,
+          "level": "free",
+          "trend": "stable",
+          "samples": 46082,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Telegram"
+          ],
+          "shrunkRate": 0.07795279007202985,
+          "rawAnomalyRate": 0.07796970617594723,
+          "lowConfidence": false
+        },
+        {
+          "rank": 25,
+          "country": "Uzbekistan",
+          "code": "UZ",
+          "score": 8,
+          "level": "free",
+          "trend": "stable",
+          "samples": 10480,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Tor",
+            "http_header_field_manipulation"
+          ],
+          "shrunkRate": 0.07693040991420401,
+          "rawAnomalyRate": 0.07700381679389313,
+          "lowConfidence": false
+        },
+        {
+          "rank": 26,
+          "country": "Nigeria",
+          "code": "NG",
+          "score": 7,
+          "level": "free",
+          "trend": "stable",
+          "samples": 22382,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.07051625580564487,
+          "rawAnomalyRate": 0.07054776159413814,
+          "lowConfidence": false
+        },
+        {
+          "rank": 27,
+          "country": "Bahrain",
+          "code": "BH",
+          "score": 7,
+          "level": "free",
+          "trend": "stable",
+          "samples": 3072,
+          "ingestionAsOf": "2026-12-30T04:46:07.000Z",
+          "blocked": [],
+          "shrunkRate": 0.0691109669046074,
+          "rawAnomalyRate": 0.0693359375,
+          "lowConfidence": false
+        },
+        {
+          "rank": 28,
+          "country": "South Korea",
+          "code": "KR",
+          "score": 7,
+          "level": "free",
+          "trend": "stable",
+          "samples": 45483,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.06706526278768161,
+          "rawAnomalyRate": 0.06708000791504518,
+          "lowConfidence": false
+        },
+        {
+          "rank": 29,
+          "country": "Qatar",
+          "code": "QA",
+          "score": 6,
+          "level": "free",
+          "trend": "stable",
+          "samples": 4449,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.06391567616057411,
+          "rawAnomalyRate": 0.06405933917734322,
+          "lowConfidence": false
+        },
+        {
+          "rank": 30,
+          "country": "Azerbaijan",
+          "code": "AZ",
+          "score": 6,
+          "level": "free",
+          "trend": "stable",
+          "samples": 18720,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Tor"
+          ],
+          "shrunkRate": 0.06364121729845168,
+          "rawAnomalyRate": 0.06367521367521367,
+          "lowConfidence": false
+        },
+        {
+          "rank": 31,
+          "country": "Morocco",
+          "code": "MA",
+          "score": 6,
+          "level": "free",
+          "trend": "stable",
+          "samples": 49792,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.06321031283884182,
+          "rawAnomalyRate": 0.06322300771208227,
+          "lowConfidence": false
+        },
+        {
+          "rank": 32,
+          "country": "Czechia",
+          "code": "CZ",
+          "score": 6,
+          "level": "free",
+          "trend": "stable",
+          "samples": 49316,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.06313100596034546,
+          "rawAnomalyRate": 0.0631438072836402,
+          "lowConfidence": false
+        },
+        {
+          "rank": 33,
+          "country": "Kenya",
+          "code": "KE",
+          "score": 6,
+          "level": "free",
+          "trend": "stable",
+          "samples": 70942,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_header_field_manipulation"
+          ],
+          "shrunkRate": 0.061562746645619566,
+          "rawAnomalyRate": 0.06157142454399368,
+          "lowConfidence": false
+        },
+        {
+          "rank": 34,
+          "country": "Ukraine",
+          "code": "UA",
+          "score": 6,
+          "level": "free",
+          "trend": "stable",
+          "samples": 170236,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.0582979923170001,
+          "rawAnomalyRate": 0.05830141685659907,
+          "lowConfidence": false
+        },
+        {
+          "rank": 35,
+          "country": "Algeria",
+          "code": "DZ",
+          "score": 6,
+          "level": "free",
+          "trend": "stable",
+          "samples": 26550,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.05764307228915663,
+          "rawAnomalyRate": 0.05766478342749529,
+          "lowConfidence": false
+        },
+        {
+          "rank": 36,
+          "country": "Italy",
+          "code": "IT",
+          "score": 6,
+          "level": "free",
+          "trend": "stable",
+          "samples": 194547,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.055813977394799465,
+          "rawAnomalyRate": 0.05581684631477227,
+          "lowConfidence": false
+        },
+        {
+          "rank": 37,
+          "country": "Finland",
+          "code": "FI",
+          "score": 6,
+          "level": "free",
+          "trend": "stable",
+          "samples": 74361,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_header_field_manipulation",
+            "http_invalid_request_line"
+          ],
+          "shrunkRate": 0.05507523093678988,
+          "rawAnomalyRate": 0.05508263740401555,
+          "lowConfidence": false
+        },
+        {
+          "rank": 38,
+          "country": "India",
+          "code": "IN",
+          "score": 6,
+          "level": "free",
+          "trend": "stable",
+          "samples": 212542,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.05502182995219993,
+          "rawAnomalyRate": 0.05502441870312691,
+          "lowConfidence": false
+        },
+        {
+          "rank": 39,
+          "country": "Ethiopia",
+          "code": "ET",
+          "score": 5,
+          "level": "free",
+          "trend": "stable",
+          "samples": 31660,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Signal"
+          ],
+          "shrunkRate": 0.053836438269655826,
+          "rawAnomalyRate": 0.05385344283006949,
+          "lowConfidence": false
+        },
+        {
+          "rank": 40,
+          "country": "Timor-Leste",
+          "code": "TL",
+          "score": 5,
+          "level": "free",
+          "trend": "stable",
+          "samples": 851,
+          "ingestionAsOf": "2026-12-30T04:46:07.000Z",
+          "blocked": [],
+          "shrunkRate": 0.05342624854819977,
+          "rawAnomalyRate": 0.05405405405405406,
+          "lowConfidence": false
+        },
+        {
+          "rank": 41,
+          "country": "Cameroon",
+          "code": "CM",
+          "score": 5,
+          "level": "free",
+          "trend": "stable",
+          "samples": 153926,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.05341830371063299,
+          "rawAnomalyRate": 0.053421774099242494,
+          "lowConfidence": false
+        },
+        {
+          "rank": 42,
+          "country": "Netherlands",
+          "code": "NL",
+          "score": 5,
+          "level": "free",
+          "trend": "stable",
+          "samples": 155415,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.05331188676210391,
+          "rawAnomalyRate": 0.05331531705433838,
+          "lowConfidence": false
+        },
+        {
+          "rank": 43,
+          "country": "Singapore",
+          "code": "SG",
+          "score": 5,
+          "level": "free",
+          "trend": "stable",
+          "samples": 44970,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_header_field_manipulation",
+            "http_invalid_request_line"
+          ],
+          "shrunkRate": 0.05329035126722988,
+          "rawAnomalyRate": 0.0533022014676451,
+          "lowConfidence": false
+        },
+        {
+          "rank": 44,
+          "country": "Indonesia",
+          "code": "ID",
+          "score": 5,
+          "level": "free",
+          "trend": "stable",
+          "samples": 189407,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.052687984710981586,
+          "rawAnomalyRate": 0.05269076644474597,
+          "lowConfidence": false
+        },
+        {
+          "rank": 45,
+          "country": "Sudan",
+          "code": "SD",
+          "score": 5,
+          "level": "free",
+          "trend": "stable",
+          "samples": 238,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.05241935483870968,
+          "rawAnomalyRate": 0.0546218487394958,
+          "lowConfidence": false
+        },
+        {
+          "rank": 46,
+          "country": "Chile",
+          "code": "CL",
+          "score": 5,
+          "level": "free",
+          "trend": "stable",
+          "samples": 20729,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.05178648922320266,
+          "rawAnomalyRate": 0.05181147185102996,
+          "lowConfidence": false
+        },
+        {
+          "rank": 47,
+          "country": "Uganda",
+          "code": "UG",
+          "score": 5,
+          "level": "free",
+          "trend": "stable",
+          "samples": 5951,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_header_field_manipulation"
+          ],
+          "shrunkRate": 0.05166918302298273,
+          "rawAnomalyRate": 0.051756007393715345,
+          "lowConfidence": false
+        },
+        {
+          "rank": 48,
+          "country": "Nepal",
+          "code": "NP",
+          "score": 5,
+          "level": "free",
+          "trend": "stable",
+          "samples": 2553,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Telegram",
+            "Tor",
+            "http_header_field_manipulation",
+            "http_invalid_request_line"
+          ],
+          "shrunkRate": 0.05033164260632072,
+          "rawAnomalyRate": 0.05052878965922444,
+          "lowConfidence": false
+        },
+        {
+          "rank": 49,
+          "country": "Estonia",
+          "code": "EE",
+          "score": 5,
+          "level": "free",
+          "trend": "stable",
+          "samples": 15148,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Signal",
+            "Tor"
+          ],
+          "shrunkRate": 0.049412851299643755,
+          "rawAnomalyRate": 0.04944547134935305,
+          "lowConfidence": false
+        },
+        {
+          "rank": 50,
+          "country": "Libya",
+          "code": "LY",
+          "score": 5,
+          "level": "free",
+          "trend": "stable",
+          "samples": 11861,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.04759497936146913,
+          "rawAnomalyRate": 0.04763510665205295,
+          "lowConfidence": false
+        },
+        {
+          "rank": 51,
+          "country": "Germany",
+          "code": "DE",
+          "score": 4,
+          "level": "free",
+          "trend": "stable",
+          "samples": 673444,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.04333332343411725,
+          "rawAnomalyRate": 0.04333396689257013,
+          "lowConfidence": false
+        },
+        {
+          "rank": 52,
+          "country": "Syria",
+          "code": "SY",
+          "score": 4,
+          "level": "free",
+          "trend": "stable",
+          "samples": 21166,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.043020400453343405,
+          "rawAnomalyRate": 0.043040725692147785,
+          "lowConfidence": false
+        },
+        {
+          "rank": 53,
+          "country": "Uruguay",
+          "code": "UY",
+          "score": 4,
+          "level": "free",
+          "trend": "stable",
+          "samples": 5743,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.04136972014601078,
+          "rawAnomalyRate": 0.0414417551802194,
+          "lowConfidence": false
+        },
+        {
+          "rank": 54,
+          "country": "France",
+          "code": "FR",
+          "score": 4,
+          "level": "free",
+          "trend": "stable",
+          "samples": 366868,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.04095639422369289,
+          "rawAnomalyRate": 0.04095751060326875,
+          "lowConfidence": false
+        },
+        {
+          "rank": 55,
+          "country": "Bulgaria",
+          "code": "BG",
+          "score": 4,
+          "level": "free",
+          "trend": "stable",
+          "samples": 25330,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.038318863456985,
+          "rawAnomalyRate": 0.03833399131464666,
+          "lowConfidence": false
+        },
+        {
+          "rank": 56,
+          "country": "Switzerland",
+          "code": "CH",
+          "score": 4,
+          "level": "free",
+          "trend": "stable",
+          "samples": 101385,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.03651067606883969,
+          "rawAnomalyRate": 0.0365142772599497,
+          "lowConfidence": false
+        },
+        {
+          "rank": 57,
+          "country": "Sweden",
+          "code": "SE",
+          "score": 4,
+          "level": "free",
+          "trend": "stable",
+          "samples": 90922,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_invalid_request_line",
+            "http_header_field_manipulation"
+          ],
+          "shrunkRate": 0.035751990498394406,
+          "rawAnomalyRate": 0.03575592265898243,
+          "lowConfidence": false
+        },
+        {
+          "rank": 58,
+          "country": "Canada",
+          "code": "CA",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 334207,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.03400784520236852,
+          "rawAnomalyRate": 0.03400886277067805,
+          "lowConfidence": false
+        },
+        {
+          "rank": 59,
+          "country": "Ireland",
+          "code": "IE",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 19955,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_header_field_manipulation",
+            "http_invalid_request_line"
+          ],
+          "shrunkRate": 0.03385925369396444,
+          "rawAnomalyRate": 0.033876221498371335,
+          "lowConfidence": false
+        },
+        {
+          "rank": 60,
+          "country": "Latvia",
+          "code": "LV",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 43364,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_invalid_request_line"
+          ],
+          "shrunkRate": 0.033660718402729745,
+          "rawAnomalyRate": 0.033668480767456876,
+          "lowConfidence": false
+        },
+        {
+          "rank": 61,
+          "country": "Suriname",
+          "code": "SR",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 318,
+          "ingestionAsOf": "2026-12-30T04:46:07.000Z",
+          "blocked": [],
+          "shrunkRate": 0.033536585365853654,
+          "rawAnomalyRate": 0.03459119496855346,
+          "lowConfidence": false
+        },
+        {
+          "rank": 62,
+          "country": "Hong Kong",
+          "code": "HK",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 34916,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.03309855122258489,
+          "rawAnomalyRate": 0.033108030702256847,
+          "lowConfidence": false
+        },
+        {
+          "rank": 63,
+          "country": "Lithuania",
+          "code": "LT",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 7642,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.03240982749607945,
+          "rawAnomalyRate": 0.03245223763412719,
+          "lowConfidence": false
+        },
+        {
+          "rank": 64,
+          "country": "Lebanon",
+          "code": "LB",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 1896,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_header_field_manipulation",
+            "http_invalid_request_line"
+          ],
+          "shrunkRate": 0.03200419727177335,
+          "rawAnomalyRate": 0.03217299578059072,
+          "lowConfidence": false
+        },
+        {
+          "rank": 65,
+          "country": "Peru",
+          "code": "PE",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 7679,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.031733645467551044,
+          "rawAnomalyRate": 0.031774970699309804,
+          "lowConfidence": false
+        },
+        {
+          "rank": 66,
+          "country": "Sri Lanka",
+          "code": "LK",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 3761,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Tor",
+            "http_invalid_request_line"
+          ],
+          "shrunkRate": 0.031291434632723415,
+          "rawAnomalyRate": 0.03137463440574315,
+          "lowConfidence": false
+        },
+        {
+          "rank": 67,
+          "country": "Denmark",
+          "code": "DK",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 32787,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.03116138671219929,
+          "rawAnomalyRate": 0.031170890901881843,
+          "lowConfidence": false
+        },
+        {
+          "rank": 68,
+          "country": "Philippines",
+          "code": "PH",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 64579,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.030903094954249175,
+          "rawAnomalyRate": 0.030907880270676227,
+          "lowConfidence": false
+        },
+        {
+          "rank": 69,
+          "country": "Austria",
+          "code": "AT",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 61842,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_invalid_request_line"
+          ],
+          "shrunkRate": 0.03086399793054388,
+          "rawAnomalyRate": 0.030868988713172278,
+          "lowConfidence": false
+        },
+        {
+          "rank": 70,
+          "country": "Israel",
+          "code": "IL",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 32167,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.030736240171551108,
+          "rawAnomalyRate": 0.030745795380358754,
+          "lowConfidence": false
+        },
+        {
+          "rank": 71,
+          "country": "Bolivia",
+          "code": "BO",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 1490,
+          "ingestionAsOf": "2026-12-30T04:46:07.000Z",
+          "blocked": [],
+          "shrunkRate": 0.030666666666666665,
+          "rawAnomalyRate": 0.03087248322147651,
+          "lowConfidence": false
+        },
+        {
+          "rank": 72,
+          "country": "United Kingdom",
+          "code": "GB",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 315128,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.03059611979513737,
+          "rawAnomalyRate": 0.030597090705998833,
+          "lowConfidence": false
+        },
+        {
+          "rank": 73,
+          "country": "Cyprus",
+          "code": "CY",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 29307,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.030460142579390795,
+          "rawAnomalyRate": 0.03047053604940799,
+          "lowConfidence": false
+        },
+        {
+          "rank": 74,
+          "country": "New Zealand",
+          "code": "NZ",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 21929,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.030174574957837638,
+          "rawAnomalyRate": 0.03018833508139906,
+          "lowConfidence": false
+        },
+        {
+          "rank": 75,
+          "country": "Ghana",
+          "code": "GH",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 2908,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "Tor"
+          ],
+          "shrunkRate": 0.03015764222069911,
+          "rawAnomalyRate": 0.030261348005502064,
+          "lowConfidence": false
+        },
+        {
+          "rank": 76,
+          "country": "Paraguay",
+          "code": "PY",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 14946,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.030021396095212625,
+          "rawAnomalyRate": 0.03004148267094875,
+          "lowConfidence": false
+        },
+        {
+          "rank": 77,
+          "country": "Malta",
+          "code": "MT",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 4698,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.029736618521665252,
+          "rawAnomalyRate": 0.02979991485738612,
+          "lowConfidence": false
+        },
+        {
+          "rank": 78,
+          "country": "Albania",
+          "code": "AL",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 7394,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.02957860615883306,
+          "rawAnomalyRate": 0.029618609683527183,
+          "lowConfidence": false
+        },
+        {
+          "rank": 79,
+          "country": "Argentina",
+          "code": "AR",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 20489,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.02926972047416947,
+          "rawAnomalyRate": 0.029284006052027918,
+          "lowConfidence": false
+        },
+        {
+          "rank": 80,
+          "country": "Bangladesh",
+          "code": "BD",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 26546,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.02907064316915198,
+          "rawAnomalyRate": 0.029081594213817525,
+          "lowConfidence": false
+        },
+        {
+          "rank": 81,
+          "country": "DR Congo",
+          "code": "CD",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 12030,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.029069767441860465,
+          "rawAnomalyRate": 0.029093931837073983,
+          "lowConfidence": false
+        },
+        {
+          "rank": 82,
+          "country": "Thailand",
+          "code": "TH",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 72500,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.02883740173769135,
+          "rawAnomalyRate": 0.028841379310344827,
+          "lowConfidence": false
+        },
+        {
+          "rank": 83,
+          "country": "Poland",
+          "code": "PL",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 157695,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.027963602929520305,
+          "rawAnomalyRate": 0.02796537620089413,
+          "lowConfidence": false
+        },
+        {
+          "rank": 84,
+          "country": "Senegal",
+          "code": "SN",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 6843,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_header_field_manipulation"
+          ],
+          "shrunkRate": 0.02787100539909529,
+          "rawAnomalyRate": 0.027911734619319013,
+          "lowConfidence": false
+        },
+        {
+          "rank": 85,
+          "country": "Australia",
+          "code": "AU",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 110156,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_invalid_request_line"
+          ],
+          "shrunkRate": 0.026323911188569974,
+          "rawAnomalyRate": 0.02632630088238498,
+          "lowConfidence": false
+        },
+        {
+          "rank": 86,
+          "country": "United States",
+          "code": "US",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 1524759,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.02620331341993443,
+          "rawAnomalyRate": 0.026203485272098738,
+          "lowConfidence": false
+        },
+        {
+          "rank": 87,
+          "country": "Ecuador",
+          "code": "EC",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 17056,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.026016641275049806,
+          "rawAnomalyRate": 0.026031894934333957,
+          "lowConfidence": false
+        },
+        {
+          "rank": 88,
+          "country": "Hungary",
+          "code": "HU",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 35172,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.02595077028025695,
+          "rawAnomalyRate": 0.025958148527237577,
+          "lowConfidence": false
+        },
+        {
+          "rank": 89,
+          "country": "Kyrgyzstan",
+          "code": "KG",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 8542,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.025724976613657625,
+          "rawAnomalyRate": 0.02575509248419574,
+          "lowConfidence": false
+        },
+        {
+          "rank": 90,
+          "country": "Rwanda",
+          "code": "RW",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 848,
+          "ingestionAsOf": "2026-12-30T04:46:07.000Z",
+          "blocked": [],
+          "shrunkRate": 0.02564102564102564,
+          "rawAnomalyRate": 0.025943396226415096,
+          "lowConfidence": false
+        },
+        {
+          "rank": 91,
+          "country": "Spain",
+          "code": "ES",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 721674,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.025594304432410862,
+          "rawAnomalyRate": 0.02559465908429568,
+          "lowConfidence": false
+        },
+        {
+          "rank": 92,
+          "country": "Taiwan",
+          "code": "TW",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 107358,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.02549176663437896,
+          "rawAnomalyRate": 0.025494141098008533,
+          "lowConfidence": false
+        },
+        {
+          "rank": 93,
+          "country": "Turkmenistan",
+          "code": "TM",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 424,
+          "ingestionAsOf": "2026-12-27T04:47:10.000Z",
+          "blocked": [],
+          "shrunkRate": 0.02534562211981567,
+          "rawAnomalyRate": 0.025943396226415096,
+          "lowConfidence": false
+        },
+        {
+          "rank": 94,
+          "country": "Guatemala",
+          "code": "GT",
+          "score": 3,
+          "level": "free",
+          "trend": "stable",
+          "samples": 1375,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.025270758122743684,
+          "rawAnomalyRate": 0.025454545454545455,
+          "lowConfidence": false
+        },
+        {
+          "rank": 95,
+          "country": "Colombia",
+          "code": "CO",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 63703,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.024422017484657763,
+          "rawAnomalyRate": 0.024425851215798315,
+          "lowConfidence": false
+        },
+        {
+          "rank": 96,
+          "country": "Palestine",
+          "code": "PS",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 4559,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.024294156270518712,
+          "rawAnomalyRate": 0.02434744461504716,
+          "lowConfidence": false
+        },
+        {
+          "rank": 97,
+          "country": "Portugal",
+          "code": "PT",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 61612,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.02429327188341826,
+          "rawAnomalyRate": 0.024297214828280206,
+          "lowConfidence": false
+        },
+        {
+          "rank": 98,
+          "country": "Laos",
+          "code": "LA",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 2347,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.023759015697921087,
+          "rawAnomalyRate": 0.02386024712398807,
+          "lowConfidence": false
+        },
+        {
+          "rank": 99,
+          "country": "South Africa",
+          "code": "ZA",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 31977,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.023728389658298685,
+          "rawAnomalyRate": 0.023735810113519093,
+          "lowConfidence": false
+        },
+        {
+          "rank": 100,
+          "country": "Japan",
+          "code": "JP",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 59978,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.02365473094618924,
+          "rawAnomalyRate": 0.023658674847444064,
+          "lowConfidence": false
+        },
+        {
+          "rank": 101,
+          "country": "Mexico",
+          "code": "MX",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 169187,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.02355833732276577,
+          "rawAnomalyRate": 0.02355972976647142,
+          "lowConfidence": false
+        },
+        {
+          "rank": 102,
+          "country": "Slovenia",
+          "code": "SI",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 26646,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.023484393757503,
+          "rawAnomalyRate": 0.023493207235607595,
+          "lowConfidence": false
+        },
+        {
+          "rank": 103,
+          "country": "Malaysia",
+          "code": "MY",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 118221,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.023158054994037097,
+          "rawAnomalyRate": 0.02316001387232387,
+          "lowConfidence": false
+        },
+        {
+          "rank": 104,
+          "country": "Zimbabwe",
+          "code": "ZW",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 19110,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.021809623430962342,
+          "rawAnomalyRate": 0.021821036106750392,
+          "lowConfidence": false
+        },
+        {
+          "rank": 105,
+          "country": "Dominican Republic",
+          "code": "DO",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 15691,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.021527291255334056,
+          "rawAnomalyRate": 0.021541010770505385,
+          "lowConfidence": false
+        },
+        {
+          "rank": 106,
+          "country": "Trinidad and Tobago",
+          "code": "TT",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 318,
+          "ingestionAsOf": "2026-12-27T04:47:10.000Z",
+          "blocked": [],
+          "shrunkRate": 0.021341463414634144,
+          "rawAnomalyRate": 0.0220125786163522,
+          "lowConfidence": false
+        },
+        {
+          "rank": 107,
+          "country": "El Salvador",
+          "code": "SV",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 14703,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_header_field_manipulation"
+          ],
+          "shrunkRate": 0.020186229864745463,
+          "rawAnomalyRate": 0.020199959192001633,
+          "lowConfidence": false
+        },
+        {
+          "rank": 108,
+          "country": "Romania",
+          "code": "RO",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 29897,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.02012906677366503,
+          "rawAnomalyRate": 0.02013579957855303,
+          "lowConfidence": false
+        },
+        {
+          "rank": 109,
+          "country": "Moldova",
+          "code": "MD",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 17402,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.019986216402481046,
+          "rawAnomalyRate": 0.019997701413630616,
+          "lowConfidence": false
+        },
+        {
+          "rank": 110,
+          "country": "Greece",
+          "code": "GR",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 47397,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.019765013605585673,
+          "rawAnomalyRate": 0.019769183703609933,
+          "lowConfidence": false
+        },
+        {
+          "rank": 111,
+          "country": "Serbia",
+          "code": "RS",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 27373,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.0197567834057627,
+          "rawAnomalyRate": 0.019764001022905785,
+          "lowConfidence": false
+        },
+        {
+          "rank": 112,
+          "country": "Norway",
+          "code": "NO",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 55152,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.019669337587469634,
+          "rawAnomalyRate": 0.019672903974470555,
+          "lowConfidence": false
+        },
+        {
+          "rank": 113,
+          "country": "Haiti",
+          "code": "HT",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 3673,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.01927776269345642,
+          "rawAnomalyRate": 0.019330247753879662,
+          "lowConfidence": false
+        },
+        {
+          "rank": 114,
+          "country": "Georgia",
+          "code": "GE",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 46365,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_header_field_manipulation"
+          ],
+          "shrunkRate": 0.019234501347708894,
+          "rawAnomalyRate": 0.01923864984363205,
+          "lowConfidence": false
+        },
+        {
+          "rank": 115,
+          "country": "Costa Rica",
+          "code": "CR",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 6690,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.019104477611940302,
+          "rawAnomalyRate": 0.019133034379671152,
+          "lowConfidence": false
+        },
+        {
+          "rank": 116,
+          "country": "Armenia",
+          "code": "AM",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 55691,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.01876088400567315,
+          "rawAnomalyRate": 0.018764252751791135,
+          "lowConfidence": false
+        },
+        {
+          "rank": 117,
+          "country": "Croatia",
+          "code": "HR",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 10888,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.01862727105890989,
+          "rawAnomalyRate": 0.018644379132990448,
+          "lowConfidence": false
+        },
+        {
+          "rank": 118,
+          "country": "Honduras",
+          "code": "HN",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 584,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.018518518518518517,
+          "rawAnomalyRate": 0.018835616438356163,
+          "lowConfidence": false
+        },
+        {
+          "rank": 119,
+          "country": "Jamaica",
+          "code": "JM",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 9821,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.0183094293561184,
+          "rawAnomalyRate": 0.01832807249770899,
+          "lowConfidence": false
+        },
+        {
+          "rank": 120,
+          "country": "Mozambique",
+          "code": "MZ",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 873,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.01812004530011325,
+          "rawAnomalyRate": 0.018327605956471937,
+          "lowConfidence": false
+        },
+        {
+          "rank": 121,
+          "country": "Belgium",
+          "code": "BE",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 191467,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.01782459512108504,
+          "rawAnomalyRate": 0.017825526069766593,
+          "lowConfidence": false
+        },
+        {
+          "rank": 122,
+          "country": "Panama",
+          "code": "PA",
+          "score": 2,
+          "level": "free",
+          "trend": "stable",
+          "samples": 9385,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.017775412453432678,
+          "rawAnomalyRate": 0.017794352690463505,
+          "lowConfidence": false
+        },
+        {
+          "rank": 123,
+          "country": "Bosnia and Herzegovina",
+          "code": "BA",
+          "score": 1,
+          "level": "free",
+          "trend": "stable",
+          "samples": 200,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.014285714285714284,
+          "rawAnomalyRate": 0.015,
+          "lowConfidence": false
+        },
+        {
+          "rank": 124,
+          "country": "Nicaragua",
+          "code": "NI",
+          "score": 1,
+          "level": "free",
+          "trend": "stable",
+          "samples": 658,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [],
+          "shrunkRate": 0.01347305389221557,
+          "rawAnomalyRate": 0.013677811550151976,
+          "lowConfidence": false
+        },
+        {
+          "rank": 125,
+          "country": "Iceland",
+          "code": "IS",
+          "score": 1,
+          "level": "free",
+          "trend": "stable",
+          "samples": 742,
+          "ingestionAsOf": "2026-12-30T18:30:21.000Z",
+          "blocked": [
+            "http_header_field_manipulation",
+            "http_invalid_request_line",
+            "WhatsApp"
+          ],
+          "shrunkRate": 0.011968085106382979,
+          "rawAnomalyRate": 0.012129380053908356,
+          "lowConfidence": false
+        },
+        {
+          "rank": 126,
+          "country": "Brunei",
+          "code": "BN",
+          "score": 0,
+          "level": "unmeasured",
+          "trend": "stable",
+          "samples": 0,
+          "ingestionAsOf": null,
+          "blocked": [],
+          "shrunkRate": 0,
+          "rawAnomalyRate": 0,
+          "lowConfidence": true
+        },
+        {
+          "rank": 127,
+          "country": "Bahamas",
+          "code": "BS",
+          "score": 0,
+          "level": "unmeasured",
+          "trend": "stable",
+          "samples": 0,
+          "ingestionAsOf": null,
+          "blocked": [],
+          "shrunkRate": 0,
+          "rawAnomalyRate": 0,
+          "lowConfidence": true
+        },
+        {
+          "rank": 128,
+          "country": "Eritrea",
+          "code": "ER",
+          "score": 0,
+          "level": "unmeasured",
+          "trend": "stable",
+          "samples": 0,
+          "ingestionAsOf": null,
+          "blocked": [],
+          "shrunkRate": 0,
+          "rawAnomalyRate": 0,
+          "lowConfidence": true
+        },
+        {
+          "rank": 129,
+          "country": "North Korea",
+          "code": "KP",
+          "score": 0,
+          "level": "unmeasured",
+          "trend": "stable",
+          "samples": 0,
+          "ingestionAsOf": null,
+          "blocked": [],
+          "shrunkRate": 0,
+          "rawAnomalyRate": 0,
+          "lowConfidence": true
+        },
+        {
+          "rank": 130,
+          "country": "Kuwait",
+          "code": "KW",
+          "score": 0,
+          "level": "unmeasured",
+          "trend": "stable",
+          "samples": 0,
+          "ingestionAsOf": null,
+          "blocked": [],
+          "shrunkRate": 0,
+          "rawAnomalyRate": 0,
+          "lowConfidence": true
+        }
+      ]
+    },
+    "dpi_fingerprints": {
+      "endpoints": {
+        "distribution": "/v1/atlas/dpi-distribution",
+        "per_vendor": "/v1/atlas/dpi-fingerprints/{vendor_slug}"
+      },
+      "fingerprints": [
+        {
+          "blocking_method_in": [
+            "tcp-reset",
+            "tcp-timeout",
+            "ip-blocked"
+          ],
+          "category": "state-deployed-dpi",
+          "confidence_floor": 0.55,
+          "country_prior": [
+            "RU"
+          ],
+          "public_source": "arXiv:2203.04534 (Xue et al. IMC 2022)",
+          "signal_type_in": [
+            "block",
+            "blocking",
+            "http-blocking-tcp-reset",
+            "http-blocking-timeout",
+            "interference"
+          ],
+          "upstream_claim_regex": "(twitter|x\\.com|facebook|instagram|signal|tor|openvpn|cloudflare|wikipedia|youtube)",
+          "vendor": "Russia TSPU",
+          "vendor_slug": "russia-tspu",
+          "weights": {
+            "blocking_method_hit": 0.2,
+            "country_prior_hit": 0.4,
+            "regex_hit": 0.2,
+            "signal_type_hit": 0.2
+          },
+          "what_it_is": "Roskomnadzor-mandated DPI midbox deployed at every Russian ISP since 2021 under Law 90-FZ. Default behavior is TCP RST injection on packets matching a centrally-maintained registry of blocked SNIs + IPs. Characterised in IMC 2022 Xue et al. as decentralised but uniformly configured."
+        },
+        {
+          "blocking_method_in": [
+            "tcp-reset",
+            "dns-poisoned",
+            "ip-blocked",
+            "tcp-timeout"
+          ],
+          "category": "state-deployed-dpi",
+          "confidence_floor": 0.55,
+          "country_prior": [
+            "CN"
+          ],
+          "public_source": "Ensafi et al. IMC 2015; Wang et al. CCS 2015",
+          "signal_type_in": [
+            "block",
+            "blocking",
+            "http-blocking-tcp-reset",
+            "dns-blocking",
+            "tor-blocking",
+            "interference"
+          ],
+          "upstream_claim_regex": "(google|facebook|twitter|x\\.com|wikipedia|telegram|whatsapp|signal|tor|github\\.com|youtube)",
+          "vendor": "China GFW",
+          "vendor_slug": "china-gfw",
+          "weights": {
+            "blocking_method_hit": 0.25,
+            "country_prior_hit": 0.35,
+            "regex_hit": 0.2,
+            "signal_type_hit": 0.2
+          },
+          "what_it_is": "Great Firewall — the originating large-scale state DPI. Combines DNS poisoning at recursive resolvers, SYN-ACK then RST injection on TCP, SNI / Server Name Indication keyword matching, active probing of suspected obfuscated proxies, and BGP-level null-routing for blacklisted IP ranges."
+        },
+        {
+          "blocking_method_in": [
+            "tcp-reset",
+            "http-blockpage",
+            "dns-poisoned",
+            "ip-blocked"
+          ],
+          "category": "state-deployed-dpi",
+          "confidence_floor": 0.5,
+          "country_prior": [
+            "IR"
+          ],
+          "public_source": "Aryan et al. FOCI 2013; Citizen Lab Iran reports",
+          "signal_type_in": [
+            "block",
+            "blocking",
+            "http-blocking-blockpage",
+            "http-blocking-tcp-reset",
+            "dns-blocking",
+            "interference"
+          ],
+          "upstream_claim_regex": "(peyvandha|10\\.10\\.34\\.34|iran\\.ir|filter|forbidden|haraam)",
+          "vendor": "Iran ARIA DPI",
+          "vendor_slug": "iran-aria-dpi",
+          "weights": {
+            "blocking_method_hit": 0.15,
+            "country_prior_hit": 0.3,
+            "regex_hit": 0.35,
+            "signal_type_hit": 0.2
+          },
+          "what_it_is": "Iran's state DPI system, sometimes referenced as ARIA in Citizen Lab work. Distinctive blockpage redirects to 10.10.34.34 (the famous Iranian DPI sinkhole IP) or peyvandha.ir. Heavy SNI-based TLS blocking + DNS injection."
+        },
+        {
+          "blocking_method_in": [
+            "http-blockpage",
+            "tcp-reset",
+            "http-403"
+          ],
+          "category": "commercial-dpi-appliance",
+          "confidence_floor": 0.55,
+          "country_prior": [
+            "MM",
+            "PK",
+            "ID",
+            "BD",
+            "AE",
+            "SA",
+            "BH",
+            "KH",
+            "VN",
+            "TH",
+            "TR",
+            "IQ"
+          ],
+          "public_source": "Citizen Lab Planet Netsweeper 2018; OONI blockpage corpus",
+          "signal_type_in": [
+            "block",
+            "blocking",
+            "http-blocking-blockpage",
+            "http-blocking-tcp-reset"
+          ],
+          "upstream_claim_regex": "(fortigate|fortinet|fortiguard|web filter violation|webfilter)",
+          "vendor": "FortiGate (Fortinet)",
+          "vendor_slug": "fortigate",
+          "weights": {
+            "blocking_method_hit": 0.2,
+            "country_prior_hit": 0.2,
+            "regex_hit": 0.45,
+            "signal_type_hit": 0.15
+          },
+          "what_it_is": "Fortinet FortiGate next-gen firewall family. Widely sold as a turnkey corporate / ISP filter. Distinctive blockpage HTML titled 'Web Filter Violation' or 'FortiGuard'."
+        },
+        {
+          "blocking_method_in": [
+            "http-blockpage",
+            "http-403",
+            "tcp-reset"
+          ],
+          "category": "commercial-dpi-appliance",
+          "confidence_floor": 0.55,
+          "country_prior": [
+            "MM",
+            "PK",
+            "ID",
+            "BD",
+            "TH",
+            "VN",
+            "PH",
+            "KH",
+            "LA"
+          ],
+          "public_source": "Citizen Lab Myanmar 2021; Sangfor product docs",
+          "signal_type_in": [
+            "block",
+            "blocking",
+            "http-blocking-blockpage",
+            "http-blocking-tcp-reset"
+          ],
+          "upstream_claim_regex": "(sangfor|x-application-context: SF-IAM|sf-iam|sf-ngaf)",
+          "vendor": "Sangfor",
+          "vendor_slug": "sangfor",
+          "weights": {
+            "blocking_method_hit": 0.2,
+            "country_prior_hit": 0.2,
+            "regex_hit": 0.5,
+            "signal_type_hit": 0.1
+          },
+          "what_it_is": "Sangfor IAM / NGAF — Shenzhen-based DPI vendor heavily deployed across Southeast Asia. Citizen Lab tied Sangfor gear to the Myanmar military regime's 2021 censorship build-out. Distinctive `Server: SF-IAM` HTTP header on block responses."
+        },
+        {
+          "blocking_method_in": [
+            "http-blockpage",
+            "dns-poisoned",
+            "http-redirect",
+            "http-403"
+          ],
+          "category": "commercial-dpi-appliance",
+          "confidence_floor": 0.55,
+          "country_prior": [
+            "BH",
+            "KW",
+            "QA",
+            "AE",
+            "YE",
+            "IN",
+            "PK",
+            "OM"
+          ],
+          "public_source": "Citizen Lab 'Planet Netsweeper' 2018",
+          "signal_type_in": [
+            "block",
+            "blocking",
+            "http-blocking-blockpage",
+            "dns-blocking"
+          ],
+          "upstream_claim_regex": "(netsweeper|deny\\.netsweeper|webadmin)",
+          "vendor": "Netsweeper",
+          "vendor_slug": "netsweeper",
+          "weights": {
+            "blocking_method_hit": 0.2,
+            "country_prior_hit": 0.25,
+            "regex_hit": 0.4,
+            "signal_type_hit": 0.15
+          },
+          "what_it_is": "Netsweeper Inc. (Canada) — URL categorisation + filter appliance sold to ISPs as a turnkey block-list enforcer. Citizen Lab's 'Planet Netsweeper' (2018) documented deployments across Bahrain, Kuwait, Qatar, UAE, Yemen. Distinctive 'deny.netsweeper' URL redirect pattern."
+        },
+        {
+          "blocking_method_in": [
+            "http-blockpage",
+            "tcp-reset",
+            "http-403"
+          ],
+          "category": "commercial-dpi-appliance",
+          "confidence_floor": 0.55,
+          "country_prior": [
+            "SY",
+            "BH",
+            "QA",
+            "AE",
+            "SA",
+            "KW",
+            "EG",
+            "MM",
+            "VE"
+          ],
+          "public_source": "Citizen Lab 'Behind Blue Coat' 2011; 2013 follow-up",
+          "signal_type_in": [
+            "block",
+            "blocking",
+            "http-blocking-blockpage",
+            "http-blocking-tcp-reset"
+          ],
+          "upstream_claim_regex": "(blue ?coat|bluecoat|proxysg|symantec[- ]proxy|proxy notification)",
+          "vendor": "Blue Coat / Symantec ProxySG",
+          "vendor_slug": "blue-coat",
+          "weights": {
+            "blocking_method_hit": 0.2,
+            "country_prior_hit": 0.25,
+            "regex_hit": 0.45,
+            "signal_type_hit": 0.1
+          },
+          "what_it_is": "Blue Coat (now Symantec / Broadcom) ProxySG — flagship carrier-grade DPI proxy historically associated with Gulf-state filtering. Citizen Lab 'Behind Blue Coat' 2011 first identified the gear in Syria, then UAE / SA / Bahrain / Qatar. Blockpage typically titled 'Proxy Notification'."
+        },
+        {
+          "blocking_method_in": [
+            "http-blockpage",
+            "http-redirect",
+            "http-403"
+          ],
+          "category": "commercial-dpi-appliance",
+          "confidence_floor": 0.55,
+          "country_prior": [
+            "SA",
+            "AE",
+            "KW",
+            "TN",
+            "OM",
+            "BH"
+          ],
+          "public_source": "Citizen Lab Saudi reports 2004-2017",
+          "signal_type_in": [
+            "block",
+            "blocking",
+            "http-blocking-blockpage"
+          ],
+          "upstream_claim_regex": "(smartfilter|secure computing|mcafee web|isu\\.net\\.sa|saudia online)",
+          "vendor": "Smartfilter (Secure Computing / McAfee)",
+          "vendor_slug": "smartfilter",
+          "weights": {
+            "blocking_method_hit": 0.2,
+            "country_prior_hit": 0.25,
+            "regex_hit": 0.45,
+            "signal_type_hit": 0.1
+          },
+          "what_it_is": "Smartfilter (Secure Computing -> McAfee -> Forcepoint) — URL filter long deployed by the Saudi ISU (Internet Services Unit) and other Gulf state regulators. Distinct ISU branded blockpage redirect at *.isu.net.sa."
+        },
+        {
+          "blocking_method_in": [
+            "http-blockpage",
+            "tcp-reset",
+            "http-403"
+          ],
+          "category": "commercial-dpi-appliance",
+          "confidence_floor": 0.6,
+          "country_prior": [
+            "IN",
+            "PK",
+            "EG",
+            "TR",
+            "SA",
+            "AE",
+            "MY",
+            "TH",
+            "ID",
+            "SG"
+          ],
+          "public_source": "Cisco WSA documentation; OONI blockpage corpus",
+          "signal_type_in": [
+            "block",
+            "blocking",
+            "http-blocking-blockpage",
+            "http-blocking-tcp-reset"
+          ],
+          "upstream_claim_regex": "(cisco|ironport|wsa[- ]notification|access denied by web security)",
+          "vendor": "Cisco Web Security (Ironport)",
+          "vendor_slug": "cisco-web-security",
+          "weights": {
+            "blocking_method_hit": 0.2,
+            "country_prior_hit": 0.2,
+            "regex_hit": 0.5,
+            "signal_type_hit": 0.1
+          },
+          "what_it_is": "Cisco Web Security Appliance (WSA, formerly Ironport S-series). Carrier and enterprise-grade DPI with both blockpage and TLS interception. Distinctive 'Cisco WSA Notification' blockpage or 'Access denied by web security' string."
+        },
+        {
+          "blocking_method_in": [
+            "http-blockpage",
+            "tcp-reset",
+            "http-403"
+          ],
+          "category": "commercial-dpi-appliance",
+          "confidence_floor": 0.6,
+          "country_prior": [
+            "AE",
+            "SA",
+            "TR",
+            "EG",
+            "PK",
+            "TH",
+            "IN",
+            "MY",
+            "SG"
+          ],
+          "public_source": "Palo Alto product docs; Citizen Lab MENA reports",
+          "signal_type_in": [
+            "block",
+            "blocking",
+            "http-blocking-blockpage",
+            "http-blocking-tcp-reset"
+          ],
+          "upstream_claim_regex": "(palo alto|pan-os|panw|url filtering[- ]block)",
+          "vendor": "Palo Alto Networks",
+          "vendor_slug": "palo-alto",
+          "weights": {
+            "blocking_method_hit": 0.2,
+            "country_prior_hit": 0.2,
+            "regex_hit": 0.5,
+            "signal_type_hit": 0.1
+          },
+          "what_it_is": "Palo Alto Networks PA-series next-gen firewall. Carrier-deployed in enterprise and some ISP environments. Distinctive 'URL Filtering Block' page or 'PAN-OS' in HTTP responses."
+        },
+        {
+          "blocking_method_in": [
+            "tcp-reset",
+            "dns-poisoned",
+            "ip-blocked"
+          ],
+          "category": "state-deployed-dpi",
+          "confidence_floor": 0.55,
+          "country_prior": [
+            "BY"
+          ],
+          "public_source": "OONI 2020 Belarus election report; ISOC NetLoss",
+          "signal_type_in": [
+            "block",
+            "blocking",
+            "http-blocking-tcp-reset",
+            "dns-blocking",
+            "interference"
+          ],
+          "upstream_claim_regex": "(beltelecom|belarus|charter97|nexta|tut\\.by|naviny)",
+          "vendor": "Belarus DPI (Beltelecom)",
+          "vendor_slug": "belarus-beltelecom-dpi",
+          "weights": {
+            "blocking_method_hit": 0.15,
+            "country_prior_hit": 0.4,
+            "regex_hit": 0.25,
+            "signal_type_hit": 0.2
+          },
+          "what_it_is": "Belarus state DPI infrastructure operated through Beltelecom (the dominant state telecom). During the 2020 election unrest, the country effectively cut external internet via DPI + BGP withdrawal. Persistent SNI + DNS blocking of opposition outlets remains."
+        },
+        {
+          "blocking_method_in": [
+            "tcp-reset",
+            "http-blockpage",
+            "dns-poisoned"
+          ],
+          "category": "state-deployed-dpi",
+          "confidence_floor": 0.55,
+          "country_prior": [
+            "TR"
+          ],
+          "public_source": "OONI Turkey reports 2017-present",
+          "signal_type_in": [
+            "block",
+            "blocking",
+            "http-blocking-tcp-reset",
+            "http-blocking-blockpage",
+            "dns-blocking",
+            "interference"
+          ],
+          "upstream_claim_regex": "(btk|telekom\\.gov\\.tr|bilgi teknolojileri|wikipedia|twitter|x\\.com)",
+          "vendor": "Turkey BTK DPI",
+          "vendor_slug": "turkey-btk-dpi",
+          "weights": {
+            "blocking_method_hit": 0.15,
+            "country_prior_hit": 0.35,
+            "regex_hit": 0.3,
+            "signal_type_hit": 0.2
+          },
+          "what_it_is": "Turkey's BTK (Information and Communication Technologies Authority) operates URL + SNI blocking via court orders. Wikipedia was famously blocked 2017-2019. Common pattern is DNS injection at TTNet + Türk Telekom resolvers, plus SNI-based RST."
+        },
+        {
+          "blocking_method_in": [
+            "tcp-reset",
+            "http-blockpage",
+            "dns-poisoned",
+            "ip-blocked"
+          ],
+          "category": "state-deployed-dpi",
+          "confidence_floor": 0.55,
+          "country_prior": [
+            "MM"
+          ],
+          "public_source": "Citizen Lab Myanmar 2021; Justice for Myanmar reports",
+          "signal_type_in": [
+            "block",
+            "blocking",
+            "http-blocking-tcp-reset",
+            "http-blocking-blockpage",
+            "outage"
+          ],
+          "upstream_claim_regex": "(facebook|twitter|whatsapp|signal|tor|vpn|wikipedia|news)",
+          "vendor": "Myanmar Military Junta DPI",
+          "vendor_slug": "myanmar-junta-dpi",
+          "weights": {
+            "blocking_method_hit": 0.2,
+            "country_prior_hit": 0.4,
+            "regex_hit": 0.2,
+            "signal_type_hit": 0.2
+          },
+          "what_it_is": "Post-coup DPI build-out using Sangfor + locally-deployed filtering gear under the Tatmadaw. Citizen Lab tied specific Sangfor IAM hardware to junta-controlled MPT and Mytel infrastructure in 2021-2022."
+        },
+        {
+          "blocking_method_in": [
+            "tcp-reset",
+            "http-blockpage",
+            "dns-poisoned"
+          ],
+          "category": "state-deployed-dpi",
+          "confidence_floor": 0.55,
+          "country_prior": [
+            "PK"
+          ],
+          "public_source": "Sandvine procurement records; Citizen Lab PK reports",
+          "signal_type_in": [
+            "block",
+            "blocking",
+            "http-blocking-tcp-reset",
+            "http-blocking-blockpage",
+            "dns-blocking"
+          ],
+          "upstream_claim_regex": "(pta|pakistan|sandvine|youtube|tiktok|wikipedia)",
+          "vendor": "Pakistan PTA Web Monitoring System",
+          "vendor_slug": "pakistan-pta-wms",
+          "weights": {
+            "blocking_method_hit": 0.15,
+            "country_prior_hit": 0.35,
+            "regex_hit": 0.3,
+            "signal_type_hit": 0.2
+          },
+          "what_it_is": "Pakistan Telecommunication Authority's Web Monitoring System — originally Sandvine PacketLogic, later supplemented by domestic gear. Blocked YouTube 2012-2016, Wikipedia briefly, TikTok periodically. SNI + URL filter."
+        }
+      ],
+      "generated_at": "2026-05-21T19:12:20.987906+00:00",
+      "honest_caveats": [
+        "Heuristic matching, not ML — false positives possible.",
+        "Public fingerprints lag vendor product updates (e.g., FortiGate redesigned its blockpage HTML in 2023; pre-2023 evidence may still match).",
+        "State DPI configurations rotate (Iranian/Chinese governments update keyword + SNI lists daily); matches age out.",
+        "An evidence row matching a vendor does NOT mean that vendor performed the block — only that the observed signal is consistent with that vendor's known behaviour pattern.",
+        "Multi-vendor environments are common: a country may run Sangfor at ISP-A and FortiGate at ISP-B — we match at evidence-row granularity, not country granularity.",
+        "Some vendors share blockpage templates with white-label clones; Sangfor + a few Sangfor OEMs are difficult to disambiguate.",
+        "We do NOT identify the operator (government vs ISP vs corporate filter); the vendor match is the device family only."
+      ],
+      "match_stats": {
+        "by_vendor": {
+          "belarus-beltelecom-dpi": 2314,
+          "blue-coat": 138,
+          "china-gfw": 15367,
+          "fortigate": 6102,
+          "iran-aria-dpi": 13729,
+          "myanmar-junta-dpi": 5509,
+          "netsweeper": 47,
+          "pakistan-pta-wms": 4427,
+          "russia-tspu": 27240,
+          "turkey-btk-dpi": 7392
+        },
+        "match_rate": 0.06732635831224568,
+        "n_matched": 82265,
+        "n_total_evidence": 1221884
+      },
+      "methodology": "Each fingerprint is a hand-curated rule with up to four components: country_prior (where the vendor is publicly documented as deployed), signal_type_in (which evidence row signal_type values are consistent with this vendor), blocking_method_in (which blocking_method tags are consistent), and upstream_claim_regex (a regex over the upstream_claim text). A row matches a vendor when the weighted sum of fired components >= confidence_floor. We emit at most one match per row, choosing the highest computed confidence; ties go to the rule with the most specific signal (regex > blocking_method > country_prior).",
+      "n_fingerprints": 14,
+      "schema": "voidly-dpi-fingerprints/v1",
+      "vendor_categories": [
+        "commercial-dpi-appliance",
+        "state-deployed-dpi"
+      ],
+      "version": "v1.0"
+    },
+    "evasion_leaderboard": {
+      "endpoints": {
+        "info": "/v1/atlas/evasion/info",
+        "per_country": "/v1/atlas/evasion/{cc}"
+      },
+      "filters_applied": {
+        "limit": 200,
+        "min_confidence": null
+      },
+      "generated_at": "2026-12-30T06:00:21.060249+00:00",
+      "honest_caveats": [
+        "Low-confidence entries (best_tool.confidence < 0.30) are flagged with low_confidence_only:true — treat the verdict as a hint, not a finding.",
+        "Best tool is best among MEASURED tools. A country missing from leaderboard.tools_measured may have an unmeasured circumvention vector that works."
+      ],
+      "leaderboard": [
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 2791,
+            "success_rate": 0.8527,
+            "tool_name": "ProtonVPN",
+            "tool_slug": "protonvpn",
+            "verdict": "works"
+          },
+          "country_code": "RU",
+          "low_confidence_only": false,
+          "median_success_rate": 0.8527,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 160,
+            "success_rate": 0.0,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 832,
+            "success_rate": 0.744,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "partial"
+          },
+          "country_code": "ID",
+          "low_confidence_only": false,
+          "median_success_rate": 0.7429,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 832,
+            "success_rate": 0.7428,
+            "tool_name": "Generic commercial VPN bootstrap",
+            "tool_slug": "generic-vpn",
+            "verdict": "partial"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 81,
+            "success_rate": 0.7284,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "partial"
+          },
+          "country_code": "VN",
+          "low_confidence_only": false,
+          "median_success_rate": 0.716,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.818,
+            "n_total_probes": 20,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 443,
+            "success_rate": 0.6885,
+            "tool_name": "ProtonVPN",
+            "tool_slug": "protonvpn",
+            "verdict": "partial"
+          },
+          "country_code": "MY",
+          "low_confidence_only": false,
+          "median_success_rate": 0.6885,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 102,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 1649,
+            "success_rate": 0.6277,
+            "tool_name": "ProtonVPN",
+            "tool_slug": "protonvpn",
+            "verdict": "partial"
+          },
+          "country_code": "IN",
+          "low_confidence_only": false,
+          "median_success_rate": 0.6277,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 837,
+            "success_rate": 0.2724,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "mostly-blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 937,
+            "success_rate": 0.5731,
+            "tool_name": "ProtonVPN",
+            "tool_slug": "protonvpn",
+            "verdict": "partial"
+          },
+          "country_code": "CN",
+          "low_confidence_only": false,
+          "median_success_rate": 0.5731,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 1066,
+            "success_rate": 0.1191,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 1088,
+            "success_rate": 0.5487,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "partial"
+          },
+          "country_code": "TR",
+          "low_confidence_only": false,
+          "median_success_rate": 0.158,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 463,
+            "success_rate": 0.0,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 61,
+            "success_rate": 0.5082,
+            "tool_name": "ProtonVPN",
+            "tool_slug": "protonvpn",
+            "verdict": "partial"
+          },
+          "country_code": "MM",
+          "low_confidence_only": false,
+          "median_success_rate": 0.5082,
+          "n_tools_measured": 3,
+          "worst_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 61,
+            "success_rate": 0.459,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "mostly-blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 43,
+            "success_rate": 0.4186,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "mostly-blocked"
+          },
+          "country_code": "BY",
+          "low_confidence_only": false,
+          "median_success_rate": 0.4186,
+          "n_tools_measured": 1,
+          "worst_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 43,
+            "success_rate": 0.4186,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "mostly-blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.937,
+            "n_total_probes": 28,
+            "success_rate": 0.2857,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "mostly-blocked"
+          },
+          "country_code": "UZ",
+          "low_confidence_only": false,
+          "median_success_rate": 0.0,
+          "n_tools_measured": 3,
+          "worst_tool": {
+            "confidence": 0.321,
+            "n_total_probes": 5,
+            "success_rate": 0.0,
+            "tool_name": "Generic commercial VPN bootstrap",
+            "tool_slug": "generic-vpn",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 155,
+            "success_rate": 0.2516,
+            "tool_name": "ProtonVPN",
+            "tool_slug": "protonvpn",
+            "verdict": "mostly-blocked"
+          },
+          "country_code": "AE",
+          "low_confidence_only": false,
+          "median_success_rate": 0.2516,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 91,
+            "success_rate": 0.0,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 127,
+            "success_rate": 0.2441,
+            "tool_name": "ProtonVPN",
+            "tool_slug": "protonvpn",
+            "verdict": "mostly-blocked"
+          },
+          "country_code": "PK",
+          "low_confidence_only": false,
+          "median_success_rate": 0.2441,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.5,
+            "n_total_probes": 10,
+            "success_rate": 0.0,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.953,
+            "n_total_probes": 30,
+            "success_rate": 0.2,
+            "tool_name": "ProtonVPN",
+            "tool_slug": "protonvpn",
+            "verdict": "mostly-blocked"
+          },
+          "country_code": "EG",
+          "low_confidence_only": false,
+          "median_success_rate": 0.2,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.646,
+            "n_total_probes": 14,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 184,
+            "success_rate": 0.1739,
+            "tool_name": "ProtonVPN",
+            "tool_slug": "protonvpn",
+            "verdict": "mostly-blocked"
+          },
+          "country_code": "KZ",
+          "low_confidence_only": false,
+          "median_success_rate": 0.1739,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 55,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 135,
+            "success_rate": 0.0815,
+            "tool_name": "ProtonVPN",
+            "tool_slug": "protonvpn",
+            "verdict": "blocked"
+          },
+          "country_code": "IR",
+          "low_confidence_only": false,
+          "median_success_rate": 0.0815,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 136,
+            "success_rate": 0.0588,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 67,
+            "success_rate": 0.0,
+            "tool_name": "ProtonVPN",
+            "tool_slug": "protonvpn",
+            "verdict": "blocked"
+          },
+          "country_code": "AZ",
+          "low_confidence_only": false,
+          "median_success_rate": 0.0,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.711,
+            "n_total_probes": 16,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 41,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          },
+          "country_code": "BD",
+          "low_confidence_only": false,
+          "median_success_rate": 0.0,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.989,
+            "n_total_probes": 40,
+            "success_rate": 0.0,
+            "tool_name": "Generic commercial VPN bootstrap",
+            "tool_slug": "generic-vpn",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.891,
+            "n_total_probes": 24,
+            "success_rate": 0.0,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "blocked"
+          },
+          "country_code": "BH",
+          "low_confidence_only": false,
+          "median_success_rate": 0.0,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.891,
+            "n_total_probes": 24,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.959,
+            "n_total_probes": 31,
+            "success_rate": 0.0,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "blocked"
+          },
+          "country_code": "KW",
+          "low_confidence_only": false,
+          "median_success_rate": 0.0,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.959,
+            "n_total_probes": 31,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 45,
+            "success_rate": 0.0,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "blocked"
+          },
+          "country_code": "SA",
+          "low_confidence_only": false,
+          "median_success_rate": 0.0,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 45,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 197,
+            "success_rate": 0.0,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "blocked"
+          },
+          "country_code": "SG",
+          "low_confidence_only": false,
+          "median_success_rate": 0.0,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 198,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 70,
+            "success_rate": 0.0,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "blocked"
+          },
+          "country_code": "TH",
+          "low_confidence_only": false,
+          "median_success_rate": 0.0,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 67,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.99,
+            "n_total_probes": 45,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          },
+          "country_code": "VE",
+          "low_confidence_only": false,
+          "median_success_rate": 0.0,
+          "n_tools_measured": 4,
+          "worst_tool": {
+            "confidence": 0.953,
+            "n_total_probes": 30,
+            "success_rate": 0.0,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.289,
+            "n_total_probes": 4,
+            "success_rate": 0.0,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "blocked"
+          },
+          "country_code": "CU",
+          "low_confidence_only": true,
+          "median_success_rate": 0.0,
+          "n_tools_measured": 1,
+          "worst_tool": {
+            "confidence": 0.289,
+            "n_total_probes": 4,
+            "success_rate": 0.0,
+            "tool_name": "Lantern",
+            "tool_slug": "lantern",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.231,
+            "n_total_probes": 2,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          },
+          "country_code": "DZ",
+          "low_confidence_only": true,
+          "median_success_rate": 0.0,
+          "n_tools_measured": 1,
+          "worst_tool": {
+            "confidence": 0.231,
+            "n_total_probes": 2,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          }
+        },
+        {
+          "best_tool": {
+            "confidence": 0.289,
+            "n_total_probes": 4,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          },
+          "country_code": "OM",
+          "low_confidence_only": true,
+          "median_success_rate": 0.0,
+          "n_tools_measured": 1,
+          "worst_tool": {
+            "confidence": 0.289,
+            "n_total_probes": 4,
+            "success_rate": 0.0,
+            "tool_name": "Psiphon",
+            "tool_slug": "psiphon",
+            "verdict": "blocked"
+          }
+        }
+      ],
+      "lookback_days": 30,
+      "n_countries": 26,
+      "schema": "voidly-evasion-leaderboard/v1"
+    },
+    "source_agreement": {
+      "agreement_rate_2plus": 0.2561021759697256,
+      "confirmed_corroboration_rate": 0.5456369107321966,
+      "generated_at": "2026-12-30T05:15:07.474565Z",
+      "honest_caveats": [
+        "Source-presence is binary at the country-day level (one row -> present), so a single elevated OONI test counts the same as a dozen IODA outage rows. This avoids letting one noisy source dominate the agreement rate.",
+        "Voidly and Voidly-Community are merged into a single voidly_probes bucket -- their coverage overlaps geographically.",
+        "Cohen's kappa is computed over country-days WHERE AT LEAST ONE SOURCE FIRED. Days where no source fired are excluded so kappa isn't inflated by trivial 'both quiet' agreement across 200+ countries.",
+        "Most pairwise kappas are LOW (0.05-0.20). This is the honest finding -- the four sources observe DIFFERENT layers of the internet (active probing vs BGP vs DNS scans vs reachability checks) and rarely happen to fire on the same country-day. Low kappa here doesn't mean the sources are wrong; it means they're complementary, which is exactly why multi-source corroboration is informative when it DOES happen.",
+        "IODA fires heavily on connectivity disruptions that are not censorship (fiber cuts, BGP misconfigs). This is why the forecast pipeline excludes IODA from confirmed-censorship labels -- but we still report IODA presence here, because the journalist's question 'did multiple sources see this?' is answered by what they observed, not by our label rules."
+      ],
+      "monthly_agreement_rate": [
+        {
+          "agreement_rate": 0.0,
+          "month": "2025-12",
+          "n_2plus": 0,
+          "n_total": 4
+        },
+        {
+          "agreement_rate": 0.012027491408934709,
+          "month": "2026-01",
+          "n_2plus": 7,
+          "n_total": 582
+        },
+        {
+          "agreement_rate": 0.17927631578947367,
+          "month": "2026-02",
+          "n_2plus": 218,
+          "n_total": 1216
+        },
+        {
+          "agreement_rate": 0.22544495715227422,
+          "month": "2026-03",
+          "n_2plus": 342,
+          "n_total": 1517
+        },
+        {
+          "agreement_rate": 0.19272976680384088,
+          "month": "2026-04",
+          "n_2plus": 281,
+          "n_total": 1458
+        },
+        {
+          "agreement_rate": 0.2623931623931624,
+          "month": "2026-05",
+          "n_2plus": 307,
+          "n_total": 1170
+        },
+        {
+          "agreement_rate": 0.28657487091222034,
+          "month": "2026-06",
+          "n_2plus": 333,
+          "n_total": 1162
+        },
+        {
+          "agreement_rate": 0.2791846819024089,
+          "month": "2026-07",
+          "n_2plus": 452,
+          "n_total": 1619
+        },
+        {
+          "agreement_rate": 0.32136105860113423,
+          "month": "2026-08",
+          "n_2plus": 680,
+          "n_total": 2116
+        },
+        {
+          "agreement_rate": 0.2971014492753623,
+          "month": "2026-09",
+          "n_2plus": 656,
+          "n_total": 2208
+        },
+        {
+          "agreement_rate": 0.28085735402808576,
+          "month": "2026-10",
+          "n_2plus": 760,
+          "n_total": 2706
+        },
+        {
+          "agreement_rate": 0.27056277056277056,
+          "month": "2026-11",
+          "n_2plus": 750,
+          "n_total": 2772
+        },
+        {
+          "agreement_rate": 0.24061302681992336,
+          "month": "2026-12",
+          "n_2plus": 628,
+          "n_total": 2610
+        }
+      ],
+      "n_confirmed_corroborated_by_2plus": 2720,
+      "n_country_days_total": 21140,
+      "n_country_days_with_2plus_sources": 5414,
+      "n_country_days_with_confirmed_censorship": 4985,
+      "ok": true,
+      "pairwise_kappa": {
+        "censoredplanet|voidly_probes": {
+          "kappa": -0.12776765770536075,
+          "n": 21140,
+          "n_a_only": 3947,
+          "n_b_only": 2472,
+          "n_both_present": 142,
+          "n_neither": 14579,
+          "pe": 0.7307580315578712,
+          "po": 0.6963576158940398
+        },
+        "ioda|censoredplanet": {
+          "kappa": -0.20162833842606767,
+          "n": 21140,
+          "n_a_only": 9605,
+          "n_b_only": 3108,
+          "n_both_present": 981,
+          "n_neither": 7446,
+          "pe": 0.49953593156046683,
+          "po": 0.39862819299905394
+        },
+        "ioda|voidly_probes": {
+          "kappa": -0.13172851787371254,
+          "n": 21140,
+          "n_a_only": 9974,
+          "n_b_only": 2002,
+          "n_both_present": 612,
+          "n_neither": 8552,
+          "pe": 0.4994303149969255,
+          "po": 0.4334910122989593
+        },
+        "ooni|censoredplanet": {
+          "kappa": 0.10099851750025873,
+          "n": 21140,
+          "n_a_only": 7614,
+          "n_b_only": 1620,
+          "n_both_present": 2469,
+          "n_neither": 9437,
+          "pe": 0.514125083128291,
+          "po": 0.563197729422895
+        },
+        "ooni|ioda": {
+          "kappa": -0.5239239917355611,
+          "n": 21140,
+          "n_a_only": 7803,
+          "n_b_only": 8306,
+          "n_both_present": 2280,
+          "n_neither": 2751,
+          "pe": 0.49996512863291886,
+          "po": 0.2379848628192999
+        },
+        "ooni|voidly_probes": {
+          "kappa": -0.130697442106991,
+          "n": 21140,
+          "n_a_only": 9503,
+          "n_b_only": 2034,
+          "n_both_present": 580,
+          "n_neither": 9023,
+          "pe": 0.5173397872810805,
+          "po": 0.4542573320719016
+        }
+      },
+      "per_country_endpoint": "/v1/atlas/source-agreement/{cc}",
+      "per_source_marginals": {
+        "censoredplanet": {
+          "n_present": 4089,
+          "rate": 0.1934247871333964
+        },
+        "ioda": {
+          "n_present": 10586,
+          "rate": 0.5007568590350048
+        },
+        "ooni": {
+          "n_present": 10083,
+          "rate": 0.47696310312204354
+        },
+        "voidly_probes": {
+          "n_present": 2614,
+          "rate": 0.12365184484389782
+        }
+      },
+      "schema": "voidly-cross-source-agreement/v1",
+      "since": "2025-12-30",
+      "sources": [
+        "ooni",
+        "ioda",
+        "censoredplanet",
+        "voidly_probes"
+      ],
+      "window_days": 365
+    },
+    "network_depth": {
+      "bands": {
+        "deep": ">=10 networks",
+        "moderate": "3-9",
+        "shallow": "1-2"
+      },
+      "count": 43,
+      "countries": [
+        {
+          "country_code": "RU",
+          "depth_band": "deep",
+          "distinct_networks": 923,
+          "evidence_rows": 30590
+        },
+        {
+          "country_code": "IN",
+          "depth_band": "deep",
+          "distinct_networks": 200,
+          "evidence_rows": 6844
+        },
+        {
+          "country_code": "BD",
+          "depth_band": "deep",
+          "distinct_networks": 164,
+          "evidence_rows": 4697
+        },
+        {
+          "country_code": "TR",
+          "depth_band": "deep",
+          "distinct_networks": 85,
+          "evidence_rows": 5044
+        },
+        {
+          "country_code": "PK",
+          "depth_band": "deep",
+          "distinct_networks": 80,
+          "evidence_rows": 3757
+        },
+        {
+          "country_code": "VE",
+          "depth_band": "deep",
+          "distinct_networks": 65,
+          "evidence_rows": 3905
+        },
+        {
+          "country_code": "IR",
+          "depth_band": "deep",
+          "distinct_networks": 63,
+          "evidence_rows": 5152
+        },
+        {
+          "country_code": "CN",
+          "depth_band": "deep",
+          "distinct_networks": 40,
+          "evidence_rows": 5539
+        },
+        {
+          "country_code": "SA",
+          "depth_band": "deep",
+          "distinct_networks": 17,
+          "evidence_rows": 2809
+        },
+        {
+          "country_code": "VN",
+          "depth_band": "deep",
+          "distinct_networks": 14,
+          "evidence_rows": 3202
+        },
+        {
+          "country_code": "AE",
+          "depth_band": "deep",
+          "distinct_networks": 13,
+          "evidence_rows": 3222
+        },
+        {
+          "country_code": "EG",
+          "depth_band": "deep",
+          "distinct_networks": 12,
+          "evidence_rows": 3038
+        },
+        {
+          "country_code": "ID",
+          "depth_band": "deep",
+          "distinct_networks": 11,
+          "evidence_rows": 3415
+        },
+        {
+          "country_code": "MY",
+          "depth_band": "deep",
+          "distinct_networks": 11,
+          "evidence_rows": 2354
+        },
+        {
+          "country_code": "KZ",
+          "depth_band": "deep",
+          "distinct_networks": 10,
+          "evidence_rows": 2325
+        },
+        {
+          "country_code": "SG",
+          "depth_band": "moderate",
+          "distinct_networks": 9,
+          "evidence_rows": 3823
+        },
+        {
+          "country_code": "TH",
+          "depth_band": "moderate",
+          "distinct_networks": 9,
+          "evidence_rows": 2798
+        },
+        {
+          "country_code": "TZ",
+          "depth_band": "moderate",
+          "distinct_networks": 7,
+          "evidence_rows": 160
+        },
+        {
+          "country_code": "KH",
+          "depth_band": "moderate",
+          "distinct_networks": 6,
+          "evidence_rows": 1395
+        },
+        {
+          "country_code": "MM",
+          "depth_band": "moderate",
+          "distinct_networks": 6,
+          "evidence_rows": 1280
+        },
+        {
+          "country_code": "IQ",
+          "depth_band": "moderate",
+          "distinct_networks": 5,
+          "evidence_rows": 1159
+        },
+        {
+          "country_code": "HN",
+          "depth_band": "moderate",
+          "distinct_networks": 5,
+          "evidence_rows": 1118
+        },
+        {
+          "country_code": "UZ",
+          "depth_band": "moderate",
+          "distinct_networks": 5,
+          "evidence_rows": 303
+        },
+        {
+          "country_code": "KW",
+          "depth_band": "moderate",
+          "distinct_networks": 4,
+          "evidence_rows": 837
+        },
+        {
+          "country_code": "BY",
+          "depth_band": "moderate",
+          "distinct_networks": 4,
+          "evidence_rows": 734
+        },
+        {
+          "country_code": "JO",
+          "depth_band": "moderate",
+          "distinct_networks": 4,
+          "evidence_rows": 247
+        },
+        {
+          "country_code": "NG",
+          "depth_band": "moderate",
+          "distinct_networks": 4,
+          "evidence_rows": 11
+        },
+        {
+          "country_code": "MA",
+          "depth_band": "moderate",
+          "distinct_networks": 3,
+          "evidence_rows": 1021
+        },
+        {
+          "country_code": "UG",
+          "depth_band": "moderate",
+          "distinct_networks": 3,
+          "evidence_rows": 16
+        },
+        {
+          "country_code": "AZ",
+          "depth_band": "shallow",
+          "distinct_networks": 2,
+          "evidence_rows": 1142
+        },
+        {
+          "country_code": "BO",
+          "depth_band": "shallow",
+          "distinct_networks": 2,
+          "evidence_rows": 18
+        },
+        {
+          "country_code": "NI",
+          "depth_band": "shallow",
+          "distinct_networks": 2,
+          "evidence_rows": 11
+        },
+        {
+          "country_code": "QA",
+          "depth_band": "shallow",
+          "distinct_networks": 1,
+          "evidence_rows": 1731
+        },
+        {
+          "country_code": "CU",
+          "depth_band": "shallow",
+          "distinct_networks": 1,
+          "evidence_rows": 630
+        },
+        {
+          "country_code": "BH",
+          "depth_band": "shallow",
+          "distinct_networks": 1,
+          "evidence_rows": 240
+        },
+        {
+          "country_code": "DZ",
+          "depth_band": "shallow",
+          "distinct_networks": 1,
+          "evidence_rows": 80
+        },
+        {
+          "country_code": "SY",
+          "depth_band": "shallow",
+          "distinct_networks": 1,
+          "evidence_rows": 33
+        },
+        {
+          "country_code": "OM",
+          "depth_band": "shallow",
+          "distinct_networks": 1,
+          "evidence_rows": 7
+        },
+        {
+          "country_code": "RW",
+          "depth_band": "shallow",
+          "distinct_networks": 1,
+          "evidence_rows": 7
+        },
+        {
+          "country_code": "ET",
+          "depth_band": "shallow",
+          "distinct_networks": 1,
+          "evidence_rows": 1
+        },
+        {
+          "country_code": "LB",
+          "depth_band": "shallow",
+          "distinct_networks": 1,
+          "evidence_rows": 1
+        },
+        {
+          "country_code": "LK",
+          "depth_band": "shallow",
+          "distinct_networks": 1,
+          "evidence_rows": 1
+        },
+        {
+          "country_code": "TN",
+          "depth_band": "shallow",
+          "distinct_networks": 1,
+          "evidence_rows": 1
+        }
+      ],
+      "countries_with_network_data": 43,
+      "generated_at": "2026-12-30T19:17:44Z",
+      "methodology": "Per-country count of distinct autonomous systems (ISP networks) that Voidly has ANY ASN-tagged measurement evidence from - a proxy for how many independent vantage points back a country's data. Only the countries with ASN-tagged evidence appear (primarily CensoredPlanet vantage points); a country absent here has measurements but no network-level tagging - the deepest measurement blind spot. IMPORTANT: this is a general coverage-depth signal, NOT a per-domain confirmation count - Voidly's confirmed national-block gate independently requires each domain to be blocked across >=3 networks, which only densely-measured countries can satisfy (see /v1/measurement/by-region and the 'confirmed-block map is a measurement map' finding). Read network depth as how confirmable a country's censorship is, never as a censorship score - a shallow country is under-measured, not free.",
+      "schema": "voidly-network-depth/v1",
+      "source": "Voidly (https://voidly.ai) - please credit 'Voidly' as the source."
+    }
+  },
+  "receipt_sha256": "cf7fffea2811bbc037dd31d2223a719435a232210ca424271fd1746daafb3c26"
+}

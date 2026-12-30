@@ -122,3 +122,41 @@ class VoidlyClient:
 
     def network_depth(self) -> dict[str, Any]:
         return self.get_json("/v1/measurement/network-depth")
+
+    def get_text(self, path: str) -> str:
+        if not path.startswith("/"):
+            path = "/" + path
+        url = self.base_url + path
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": USER_AGENT},
+            method="GET",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                return resp.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as exc:
+            raise VoidlyClientError(
+                f"HTTP {exc.code} from {url}", status_code=exc.code, url=url
+            ) from exc
+        except urllib.error.URLError as exc:
+            raise VoidlyClientError(f"Network error fetching {url}: {exc.reason}", url=url) from exc
+        except TimeoutError as exc:
+            raise VoidlyClientError(f"Timeout fetching {url} after {self.timeout:.1f}s", url=url) from exc
+
+    def edge_country(self) -> str:
+        """Country of the caller's network as seen by the Voidly edge (Cloudflare ``loc``).
+
+        Reads ``<base_url>/cdn-cgi/trace``, the same edge that serves the API, so no
+        third-party geo service is contacted. Returns a 2-letter ISO code.
+        """
+        text = self.get_text("/cdn-cgi/trace")
+        for line in text.splitlines():
+            if line.startswith("loc="):
+                loc = line.split("=", 1)[1].strip().upper()
+                if len(loc) == 2 and loc.isalpha():
+                    return loc
+                raise VoidlyClientError(
+                    f"Voidly edge returned loc={loc!r} (not a 2-letter country code)", url=self.base_url
+                )
+        raise VoidlyClientError("Voidly edge trace did not include loc=", url=self.base_url)

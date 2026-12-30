@@ -177,7 +177,9 @@ If your hosts came back `no`, there are two things you can do next, both optiona
 - **Re-check one host instantly (free, no email):** [voidly.ai/pq-audit](https://voidly.ai/pq-audit?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_pqtls) runs the same probe server-side, prints the negotiated group and the exact OpenSSL command to reproduce it, and returns an exit-code verdict you can paste into a ticket.
 - **Ask the vendor (free):** [voidly.ai/pq-ask.txt](https://voidly.ai/pq-ask.txt?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_pqtls) is a plain-text email you can send as-is. It asks three questions — does the edge negotiate `X25519MLKEM768` on TLS 1.3 by default, since when, and if not, what is the target date — and includes the one-line OpenSSL check. No Voidly pitch in the body.
 - **Get a written scan ($49):** [Pre-Q-Day TLS Readiness Brief](https://voidly.ai/pq-brief?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_pqtls) — send up to 10 public hostnames, get a two-page PDF within 48 hours with per-host handshake evidence and a 90-day checklist for whoever runs your edge. One-time Stripe charge, no account.
+- **Watch one hostname ($19/year, cancel anytime):** [Renewal Watch](https://buy.stripe.com/cNifZg1y927W5NU6vxgfu0H?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_renewal_watch19) re-scans **one** hostname monthly and emails you the day it flips to hybrid `X25519MLKEM768` — plus the exact config line 14 days before its certificate expires. Enter the hostname at checkout; no account to create.
 - **Keep the answer current ($19/month):** [PQ Watch](https://voidly.ai/pq-ask?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_pqtls) re-runs the same handshakes on the first of each month and emails you what flipped — which endpoints moved to `X25519MLKEM768`, which still answer `X25519`. The $49 brief is included in month one. Cancel anytime, no account to close.
+- **Need a signed, dated snapshot of the Atlas censorship evidence itself ($49 one-time):** [Voidly Atlas Signed Snapshot](https://buy.stripe.com/5kQ28q3GhbIw3FM079gfu0I?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_atlas_snapshot49) is the 2026-12-30 Atlas observatory snapshot (130 countries, 11,432,222 OONI measurements in the rolling 7-day window, 10 DPI fingerprints, per-section SHA-256 receipts) sealed with an Ed25519 signature from key `voidly-atlas-ed25519-2026-12` (pubkey `4f5f5c72f92fd768…`). The free snapshot + manifest + offline verifier are attached to [this release](https://github.com/voidly-ai/voidly-verify/releases/tag/atlas-snapshot-2026-12-30) — run `python3 verify_snapshot_signature.py snapshot.json MANIFEST.json` before you buy. It is a signed measurement record, not a legal certification or audit opinion.
 - **Already shipped the fix and need a dated *after* ($99, one-time):** [Voidly Fix Receipt](https://voidly.ai/pq-fix?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_fixreceipt) re-measures **one** hostname with the same TLS 1.3 handshake and returns a dated before/after record — negotiated group (`X25519MLKEM768` vs `X25519`), TLS version, certificate signature algorithm, and the exact command to re-run both rows yourself. Read the whole thing free, rendered in full for `cloudflare.com` and `github.com`, at [voidly.ai/pq-fix/sample](https://voidly.ai/pq-fix/sample?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_fixreceipt) — no email, no payment. One-time, nothing renews, fulfilled within 48 hours of the hostname arriving. It is a dated measurement, not an audit or a compliance certificate: if your host still answers `X25519`, the receipt says exactly that.
 
 Prefer to wire it into CI? The same probe ships as a GitHub Action: `uses: voidly-ai/pq-tls-check-action@v1` ([source](https://github.com/voidly-ai/pq-tls-check-action)).
@@ -270,3 +272,19 @@ All unit tests run 100% offline with zero network calls and strict warning check
 - **Live Global Censorship Index:** [voidly.ai/censorship-index](https://voidly.ai/censorship-index)
 - **Voidly Secure VPN (15 global regions, post-quantum-ready):** [voidly.ai/pricing](https://voidly.ai/pricing?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify#vpn)
 - **License:** MIT
+
+## Free country risk check (`voidly-verify atlas check --risk`)
+
+One command prints your country's live Atlas signals as free, cite-able JSON — no email, no account:
+
+```bash
+pip install -U voidly-verify
+voidly-verify atlas check --risk               # country auto-detected from the Voidly edge trace
+voidly-verify atlas check --country RU --json  # explicit country, raw JSON for citations
+```
+
+The output is the raw observatory data — Censorship Index rank/score/level, blocked categories, documented DPI priors, 30-day circumvention reachability — plus the API URLs, `dataset_version` and `generated_at_utc` you need to cite it. It is unsigned live data; the signed record is the paid one.
+
+- **Free signed-format snapshot + offline verifier:** [atlas-snapshot-2026-12-30](https://github.com/voidly-ai/voidly-verify/releases/tag/atlas-snapshot-2026-12-30) — run `python3 verify_snapshot_signature.py` yourself before buying anything.
+- **Ed25519-signed Atlas snapshot record ($49 one-time):** [Voidly Atlas Signed Snapshot](https://buy.stripe.com/5kQ28q3GhbIw3FM079gfu0I?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=atlas_check_risk49) — 130 countries, 11,432,222 OONI measurements, per-section SHA-256 receipts, no renewal.
+- **Watch one hostname instead ($19/yr):** [Renewal Watch](https://buy.stripe.com/cNifZg1y927W5NU6vxgfu0H?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=atlas_check_risk) — monthly re-scan, email the day it flips to hybrid PQ.
