@@ -1,0 +1,47 @@
+{
+  "schema": "voidly-atlas-signed-snapshot-manifest/v1",
+  "product": "Voidly Atlas Signed Snapshot",
+  "snapshot_file": "voidly-atlas-snapshot-2026-12-30.json",
+  "snapshot_file_bytes": 120649,
+  "snapshot_file_sha256": "90ebf78b86bb05bb910edf175e119b66cf316c10720ed3fa9edfe847dd3d33e1",
+  "receipt_sha256": "cf7fffea2811bbc037dd31d2223a719435a232210ca424271fd1746daafb3c26",
+  "captured_at_utc": "2026-12-30T19:17:50Z",
+  "source_base_url": "https://api.voidly.ai",
+  "section_sha256": {
+    "health": "7d756e8bba9b448b9115c303fc64e5e908ba4ffe29f088ba11a251e68ccf6374",
+    "vpn_availability": "4f4a4385565b9a663a8787d38c2ac2726f6456c25016cbbe8ec2449e7b6a7a77",
+    "censorship_index": "bd20a1edf488e2f4b17295f052addddf990ee6c5dbc288d12b9011d97a8d25cc",
+    "dpi_fingerprints": "10a45bd85f9f51b9665f2458c1ea7a297d10e424a27fac0142e0450472373552",
+    "evasion_leaderboard": "ef9c94ad37170ca8a1ee7827e436c18899fbf9261ec303fc12c9bff40234ca11",
+    "source_agreement": "f0c698d243b0d8f9322c25b8d8219048d7e2c865438cb54eeba484fe198a447e",
+    "network_depth": "a91e42d4e2a226c01136fee97b0498259c8620e765811932f6b3fa66bbef62ad"
+  },
+  "coverage": {
+    "countries_in_censorship_index": 130,
+    "samples": 11432222,
+    "live_window_days": 7,
+    "dpi_fingerprints": 14,
+    "vpn_regions": 15,
+    "summary_levels": {
+      "severeCount": 0,
+      "highCount": 1,
+      "mediumCount": 3,
+      "lowCount": 13,
+      "freeCount": 108,
+      "unmeasuredCount": 5,
+      "countsBasis": "severe/high/medium/low/free/unmeasured partition countries[] by `level` and sum to metadata.totalCountries. `unmeasuredCount` is zero-measurement countries, which are NOT free \u2014 see scoring.unmeasuredMeaning."
+    }
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "signed_message": "voidly-atlas-snapshot/v1\nfile_sha256:90ebf78b86bb05bb910edf175e119b66cf316c10720ed3fa9edfe847dd3d33e1\nreceipt_sha256:cf7fffea2811bbc037dd31d2223a719435a232210ca424271fd1746daafb3c26\ncaptured_at_utc:2026-12-30T19:17:50Z\n",
+    "signature_base64": "IjOw9IUh60Pfi9dTktCX0vKGJqE0d/ZWRX6K1J5T1PPCrKh1BethGLgSNXFilSEtah/9xmD9nmbRnvifAJJFBw==",
+    "public_key_base64": "T19ccvkv12jb6O56C88TqL6cMn/9n7B19fQs3fKbVgg=",
+    "public_key_hex": "4f5f5c72f92fd768dbe8ee7a0bcf13a8be9c327ffd9fb075f5f42cddf29b5608",
+    "key_id": "voidly-atlas-ed25519-2026-12"
+  },
+  "claim": "Cryptographically verifiable snapshot of Voidly Atlas observatory data captured at the timestamp above. Not a legal certification, audit opinion, or compliance attestation.",
+  "verify_offline": "python3 snapshots/verify_snapshot_signature.py <snapshot.json> <MANIFEST.json>  (also: voidly-verify diff --verify-only --before <snapshot.json> --after <snapshot.json>)",
+  "publisher": "AI Analytics LLC (Voidly) - https://voidly.ai/atlas",
+  "license": "Internal review & vendor-evaluation use; redistribution of the raw file prohibited without written permission."
+}
