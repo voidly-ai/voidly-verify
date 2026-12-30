@@ -1,0 +1,669 @@
+{
+  "schema": "voidly-pq-tls-readiness/v1",
+  "scanned_at": "2026-12-30T20:42:19Z",
+  "probe": "openssl s_client -tls1_3 -groups X25519MLKEM768:X25519",
+  "vantage": "single host, single point in time",
+  "hosts_total": 82,
+  "pq_hybrid_ok": 68,
+  "pq_hybrid_absent": 9,
+  "probe_errors": 5,
+  "duration_sec": 2.3,
+  "results": [
+    {
+      "host": "1.1.1.1",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp384r1_sha384",
+      "error": null
+    },
+    {
+      "host": "airbnb.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "anthropic.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "apnews.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp384r1_sha384",
+      "error": null
+    },
+    {
+      "host": "apple.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "aws.amazon.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "bankofamerica.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp384r1_sha384",
+      "error": null
+    },
+    {
+      "host": "bbc.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "booking.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "brave.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "capitalone.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "chase.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "chatgpt.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "cisa.gov",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "claude.ai",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "cloudflare.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "cnn.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp384r1_sha384",
+      "error": null
+    },
+    {
+      "host": "coinbase.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "debian.org",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "digicert.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "digitalocean.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "discord.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "docker.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "dropbox.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "duckduckgo.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "ebay.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "facebook.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "gitlab.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "google.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "huggingface.co",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "instagram.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "letsencrypt.org",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "linkedin.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "microsoft.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "mozilla.org",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "mullvad.net",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "netlify.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "nist.gov",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "npmjs.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "nsa.gov",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "nytimes.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "openai.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "paypal.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "proton.me",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "protonvpn.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "pypi.org",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "python.org",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "reddit.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "rust-lang.org",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "shopify.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "signal.org",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "slack.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "spotify.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "stackoverflow.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp384r1_sha384",
+      "error": null
+    },
+    {
+      "host": "stripe.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "target.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "theguardian.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "torproject.org",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "uber.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "vercel.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "walmart.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "washingtonpost.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "wellsfargo.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "whitehouse.gov",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "wikipedia.org",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "wsj.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "x.com",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "zoom.us",
+      "pq_kex": true,
+      "group": "X25519MLKEM768",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "amazon.com",
+      "pq_kex": false,
+      "group": "X25519",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "bloomberg.com",
+      "pq_kex": false,
+      "group": "X25519",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "citi.com",
+      "pq_kex": false,
+      "group": null,
+      "tls_version": null,
+      "sig_alg": null,
+      "error": "tls_alert"
+    },
+    {
+      "host": "forbes.com",
+      "pq_kex": false,
+      "group": null,
+      "tls_version": null,
+      "sig_alg": null,
+      "error": "tls_alert"
+    },
+    {
+      "host": "github.com",
+      "pq_kex": false,
+      "group": "X25519",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "gsa.gov",
+      "pq_kex": false,
+      "group": "X25519",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "irs.gov",
+      "pq_kex": false,
+      "group": null,
+      "tls_version": null,
+      "sig_alg": null,
+      "error": "handshake_failure"
+    },
+    {
+      "host": "kernel.org",
+      "pq_kex": false,
+      "group": "X25519",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "netflix.com",
+      "pq_kex": false,
+      "group": "X25519",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "opendns.com",
+      "pq_kex": false,
+      "group": null,
+      "tls_version": null,
+      "sig_alg": null,
+      "error": "tls_alert"
+    },
+    {
+      "host": "quad9.net",
+      "pq_kex": false,
+      "group": "X25519",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "ecdsa_secp256r1_sha256",
+      "error": null
+    },
+    {
+      "host": "reuters.com",
+      "pq_kex": false,
+      "group": "X25519",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "ubuntu.com",
+      "pq_kex": false,
+      "group": "X25519",
+      "tls_version": "TLSv1.3",
+      "sig_alg": "rsa_pss_rsae_sha256",
+      "error": null
+    },
+    {
+      "host": "usps.com",
+      "pq_kex": false,
+      "group": null,
+      "tls_version": null,
+      "sig_alg": null,
+      "error": "handshake_failure"
+    }
+  ]
+}

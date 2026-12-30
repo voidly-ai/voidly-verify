@@ -127,6 +127,12 @@ voidly-verify snapshot -o day2.json
 voidly-verify diff day1.json day2.json
 ```
 
+#### Pre-Q-Day Scorecard — 2026-12-30 (live measurement, 82 hosts)
+
+**68 of 82** of the most-visited public hosts negotiated hybrid post-quantum key exchange (`X25519MLKEM768`). **9 still answered classical-only (`X25519`):** `amazon.com`, `bloomberg.com`, `github.com`, `gsa.gov`, `kernel.org`, `netflix.com`, `quad9.net`, `reuters.com`, `ubuntu.com`. 5 hosts (`citi.com`, `forbes.com`, `irs.gov`, `opendns.com`, `usps.com`) returned a TLS alert/handshake failure to this probe and are counted as errors, not as classical-only. Voidly's own surfaces (`voidly.ai`, `api.voidly.ai`, `morvs.ai`) all negotiated `X25519MLKEM768`.
+
+Full table + reproducible command: [`scorecards/pq-tls-scorecard-2026-12-30.md`](./scorecards/pq-tls-scorecard-2026-12-30.md) · raw data [`scorecards/pq-tls-scorecard-2026-12-30.json`](./scorecards/pq-tls-scorecard-2026-12-30.json). Same honest limits as `pq-tls`: hybrid **key exchange** only, single vantage point, single point in time.
+
 ### 8. Post-Quantum TLS 1.3 Key-Exchange Readiness (`pq-tls`)
 Measures whether public TLS endpoints actually negotiate a **hybrid post-quantum key exchange** (`X25519MLKEM768`) today, using a real TLS handshake via a local **OpenSSL >= 3.5** binary (auto-detected; LibreSSL is skipped because it cannot offer the hybrid group).
 
