@@ -272,3 +272,19 @@ All unit tests run 100% offline with zero network calls and strict warning check
 - **Live Global Censorship Index:** [voidly.ai/censorship-index](https://voidly.ai/censorship-index)
 - **Voidly Secure VPN (15 global regions, post-quantum-ready):** [voidly.ai/pricing](https://voidly.ai/pricing?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify#vpn)
 - **License:** MIT
+
+## Free country risk check (`voidly-verify atlas check --risk`)
+
+One command prints your country's live Atlas signals as free, cite-able JSON — no email, no account:
+
+```bash
+pip install -U voidly-verify
+voidly-verify atlas check --risk               # country auto-detected from the Voidly edge trace
+voidly-verify atlas check --country RU --json  # explicit country, raw JSON for citations
+```
+
+The output is the raw observatory data — Censorship Index rank/score/level, blocked categories, documented DPI priors, 30-day circumvention reachability — plus the API URLs, `dataset_version` and `generated_at_utc` you need to cite it. It is unsigned live data; the signed record is the paid one.
+
+- **Free signed-format snapshot + offline verifier:** [atlas-snapshot-2026-12-30](https://github.com/voidly-ai/voidly-verify/releases/tag/atlas-snapshot-2026-12-30) — run `python3 verify_snapshot_signature.py` yourself before buying anything.
+- **Ed25519-signed Atlas snapshot record ($49 one-time):** [Voidly Atlas Signed Snapshot](https://buy.stripe.com/5kQ28q3GhbIw3FM079gfu0I?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=atlas_check_risk49) — 130 countries, 11,432,222 OONI measurements, per-section SHA-256 receipts, no renewal.
+- **Watch one hostname instead ($19/yr):** [Renewal Watch](https://buy.stripe.com/cNifZg1y927W5NU6vxgfu0H?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=atlas_check_risk) — monthly re-scan, email the day it flips to hybrid PQ.

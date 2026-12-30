@@ -12,6 +12,7 @@ from .crypto import (
 )
 from .dpi import DPIMatch, score_dpi_observation
 from .pq_tls import clean_hosts, parse_handshake_output, scan_hosts
+from .risk import build_country_risk_report
 from .verify import (
     CheckResult,
     lookup_country_dossier,
@@ -25,7 +26,7 @@ from .verify import (
     verify_vpn_availability,
 )
 
-__version__ = "0.2.15"
+__version__ = "0.2.16"
 
 __all__ = [
     "DEFAULT_BASE_URL",
@@ -34,6 +35,7 @@ __all__ = [
     "VoidlyClient",
     "VoidlyClientError",
     "__version__",
+    "build_country_risk_report",
     "build_snapshot_receipt",
     "canonical_json_bytes",
     "clean_hosts",

@@ -14,6 +14,7 @@ from unittest import mock
 
 from voidly_verify import (
     VoidlyClient,
+    build_country_risk_report,
     build_snapshot_receipt,
     diff_snapshots,
     lookup_country_dossier,
@@ -788,3 +789,102 @@ class TestPQTLSReadiness(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AtlasCheckRiskTests(unittest.TestCase):
+    def _report(self):
+        return build_country_risk_report(
+            "ru",
+            censorship_index=SAMPLE_INDEX,
+            dpi_catalog={"fingerprints": SAMPLE_DPI_FINGERPRINTS},
+            evasion_country={
+                "tools": [
+                    {
+                        "tool_name": "Generic commercial VPN bootstrap",
+                        "tool_slug": "generic-vpn",
+                        "verdict": "works",
+                        "success_rate": 0.85,
+                        "block_rate": 0.15,
+                        "confidence_band": "high",
+                        "sources": ["censoredplanet"],
+                    },
+                    {
+                        "tool_name": "Lantern",
+                        "tool_slug": "lantern",
+                        "verdict": "blocked",
+                        "success_rate": 0.0,
+                        "block_rate": 1.0,
+                        "confidence_band": "high",
+                        "sources": ["ooni"],
+                    },
+                ]
+            },
+            network_depth={"countries": [{"country_code": "RU", "depth_band": "deep", "distinct_networks": 923}]},
+            country_source="voidly-edge-trace",
+        )
+
+    def test_build_country_risk_report_projects_live_feeds(self) -> None:
+        report = self._report()
+        self.assertEqual(report["schema"], "voidly-country-risk/v1")
+        self.assertEqual(report["country_code"], "RU")
+        self.assertEqual(report["country_source"], "voidly-edge-trace")
+        self.assertIn(report["risk_band"], {"free", "low", "medium", "high", "unmeasured"})
+        self.assertTrue(report["censorship"]["measured"])
+        self.assertEqual(report["signals"]["dpi_priors_documented"], 2)
+        self.assertEqual(report["signals"]["circumvention_tools_measured"], 2)
+        self.assertEqual(report["signals"]["circumvention_tools_blocked_or_mostly_blocked"], 1)
+        self.assertEqual(report["signals"]["distinct_probe_networks"], 923)
+        self.assertFalse(report["citation"]["signed_proof_included"])
+        self.assertIn("/v1/atlas/evasion/RU", report["citation"]["api_urls"]["evasion_country"])
+
+    def test_unmeasured_country_band(self) -> None:
+        report = build_country_risk_report("ZZ", censorship_index=SAMPLE_INDEX)
+        self.assertEqual(report["risk_band"], "unknown")
+        self.assertFalse(report["censorship"]["measured"])
+
+    def test_cli_atlas_check_risk_free_json_and_hint(self) -> None:
+        from voidly_verify import cli as cli_mod
+
+        class _StubClient:
+            base_url = "https://api.voidly.ai"
+
+            def __init__(self, *a, **k):
+                pass
+
+            def edge_country(self):
+                return "RU"
+
+            def censorship_index(self):
+                return SAMPLE_INDEX
+
+            def dpi_fingerprints(self):
+                return {"fingerprints": SAMPLE_DPI_FINGERPRINTS}
+
+            def network_depth(self):
+                return {"countries": [{"country_code": "RU", "depth_band": "deep", "distinct_networks": 923}]}
+
+            def evasion_country(self, cc):
+                return {"tools": [{"tool_slug": "lantern", "tool_name": "Lantern", "verdict": "blocked", "success_rate": 0.0, "confidence_band": "high", "sources": ["ooni"]}]}
+
+        orig = cli_mod.VoidlyClient
+        cli_mod.VoidlyClient = _StubClient
+        try:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = cli_mod.main(["atlas", "check", "--risk", "--json"])
+            self.assertEqual(rc, 0)
+            parsed = json.loads(buf.getvalue())
+            self.assertEqual(parsed["country_code"], "RU")
+            self.assertEqual(parsed["country_source"], "voidly-edge-trace")
+            self.assertFalse(parsed["citation"]["signed_proof_included"])
+
+            buf2 = io.StringIO()
+            with redirect_stdout(buf2):
+                rc2 = cli_mod.main(["atlas", "check", "--country", "ru"])
+            self.assertEqual(rc2, 0)
+            out = buf2.getvalue()
+            self.assertIn(cli_mod.ATLAS_PROOF_HINT, out)
+            self.assertIn("buy.stripe.com/5kQ28q3GhbIw3FM079gfu0I", out)
+            self.assertIn("Cite this free report", out)
+        finally:
+            cli_mod.VoidlyClient = orig

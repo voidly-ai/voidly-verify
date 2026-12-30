@@ -19,6 +19,7 @@ from .crypto import (
 )
 from .dpi import score_dpi_observation
 from .pq_tls import DEFAULT_HOSTS, clean_hosts, scan_hosts
+from .risk import build_country_risk_report
 from .verify import (
     CheckResult,
     lookup_country_dossier,
@@ -65,6 +66,21 @@ PQ_SHIELD_UTM = (
 PQ_RENEWAL_WATCH_UTM = (
     "https://buy.stripe.com/cNifZg1y927W5NU6vxgfu0H"
     "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=renewal_watch_19"
+)
+ATLAS_FREE_RELEASE_UTM = (
+    "https://github.com/voidly-ai/voidly-verify/releases/tag/atlas-snapshot-2026-12-30"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=atlas_check_risk"
+)
+ATLAS_SIGNED_PACK_UTM = (
+    "https://buy.stripe.com/5kQ28q3GhbIw3FM079gfu0I"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=atlas_check_risk49"
+)
+ATLAS_RENEWAL_WATCH_UTM = PQ_RENEWAL_WATCH_UTM
+ATLAS_PROOF_HINT = (
+    "  The report above is free and unsigned — cite the API URLs + timestamps as-is.\n"
+    f"  Free signed-format snapshot + offline verifier (run it yourself, no email): {ATLAS_FREE_RELEASE_UTM}\n"
+    f"  Ed25519-signed Atlas snapshot record, 130 countries / 11.4M OONI measurements, one-time ($49, no renewal): {ATLAS_SIGNED_PACK_UTM}\n"
+    f"  Watch one hostname instead: monthly re-scan + email the day it flips to hybrid PQ ($19/yr, cancel anytime): {ATLAS_RENEWAL_WATCH_UTM}"
 )
 PQ_CLASSICAL_HINT = (
     "  One or more hosts above still answer classical-only X25519 (no ML-KEM hybrid KEX).\n"
@@ -165,6 +181,103 @@ def _cmd_audit(args: argparse.Namespace) -> int:
     print(f"Result: {'ALL CHECKS PASSED' if all_ok else 'ONE OR MORE CHECKS FAILED'}")
     _print_pro_cta()
     return 0 if all_ok else 1
+
+
+def _cmd_atlas_check(args: argparse.Namespace) -> int:
+    """Free, cite-able country risk report built from live public Atlas feeds."""
+    client = VoidlyClient(base_url=args.base_url, timeout=args.timeout)
+    explicit = getattr(args, "country", None)
+    if explicit:
+        cc = explicit.strip().upper()
+        if len(cc) != 2 or not cc.isalpha():
+            raise ValueError(f"--country must be a 2-letter ISO code, got: {explicit!r}")
+        country_source = "--country"
+    else:
+        cc = client.edge_country()
+        country_source = "voidly-edge-trace"
+
+    ci = client.censorship_index()
+    try:
+        dpi = client.dpi_fingerprints()
+    except VoidlyClientError:
+        dpi = None
+    try:
+        nd = client.network_depth()
+    except VoidlyClientError:
+        nd = None
+    try:
+        ev = client.evasion_country(cc)
+    except VoidlyClientError:
+        ev = None
+
+    report = build_country_risk_report(
+        cc,
+        censorship_index=ci,
+        dpi_catalog=dpi,
+        evasion_country=ev,
+        network_depth=nd,
+        country_source=country_source,
+        base_url=client.base_url,
+    )
+
+    if args.json:
+        _emit_json(report)
+        return 0 if report["censorship"]["measured"] else 1
+
+    cens = report["censorship"]
+    if not cens["measured"]:
+        print(f"Country code '{cc}' not found in Voidly Global Censorship Index.", file=sys.stderr)
+        return 1
+
+    print(f"Voidly Atlas Country Check: {report['country']} ({cc}) — {report['risk_band'].upper()} risk band")
+    print("-" * 72)
+    print(f"  Country resolved from: {country_source}")
+    print(
+        f"  Censorship Index: #{cens['rank']} | score {cens['score']}/100 ({cens['level']}) | "
+        f"trend {cens['trend']} | 7d samples {cens['samples']:,}"
+    )
+    print(
+        f"  Observed blocked categories ({len(cens['blocked'])}): "
+        f"{', '.join(cens['blocked']) if cens['blocked'] else 'none listed'}"
+    )
+    print(f"  Per-country ingestionAsOf: {cens['ingestion_as_of']} | low confidence: {cens['low_confidence']}")
+    depth = report.get("network_depth")
+    if depth:
+        print(
+            f"  Network depth: {depth.get('distinct_networks')} distinct ISP/ASN networks "
+            f"({depth.get('depth_band')} band)"
+        )
+    priors = report.get("dpi_priors") or []
+    print(f"  Documented DPI priors: {len(priors)}")
+    for fp in priors[:6]:
+        print(f"    - {fp.get('vendor')} [{fp.get('category')}] source: {fp.get('public_source')}")
+    ev_view = report.get("evasion") or {}
+    tools = ev_view.get("tools") or []
+    if tools:
+        print(f"  Circumvention tools measured (30d): {len(tools)}")
+        for t in tools[:8]:
+            sr = t.get("success_rate")
+            sr_txt = f"{sr * 100:.1f}%" if isinstance(sr, (int, float)) else "n/a"
+            print(f"    - {t.get('slug')}: {t.get('verdict')} (probe success {sr_txt}, confidence {t.get('confidence_band')})")
+    else:
+        note = ev_view.get("note") or "no evasion probe rows for this country in the last 30 days"
+        print(f"  Circumvention tools measured (30d): 0 — {note}")
+    print("-" * 72)
+    citation = report["citation"]
+    print("Cite this free report (raw JSON: add --json):")
+    print(f"  index: {citation['api_urls']['censorship_index']}")
+    print(f"  evasion: {citation['api_urls']['evasion_country']}")
+    print(f"  dpi: {citation['api_urls']['dpi_fingerprints']}")
+    print(
+        f"  dataset_version: {citation['dataset_version']} | index generated_at_utc: "
+        f"{citation['index_generated_at_utc']} | data_age_hours: {citation['data_age_hours']} | "
+        f"stale: {citation['data_stale']}"
+    )
+    print(f"  signed proof included: {citation['signed_proof_included']} — {citation['signed_proof_note']}")
+    if _cta_allowed():
+        print("")
+        print(ATLAS_PROOF_HINT)
+    return 0
 
 
 def _cmd_country(args: argparse.Namespace) -> int:
@@ -615,6 +728,27 @@ def build_parser() -> argparse.ArgumentParser:
     p_hmac.add_argument("--secret-env", default="VOIDLY_HMAC_SECRET", help="Environment variable holding HMAC secret")
     p_hmac.add_argument("--secret", help="Direct secret string (prefer --secret-env in production)")
     p_hmac.set_defaults(func=_cmd_hmac)
+
+    p_atlas = sub.add_parser(
+        "atlas",
+        help="Free, cite-able Atlas country risk check (raw live data, unsigned)",
+    )
+    atlas_sub = p_atlas.add_subparsers(dest="atlas_cmd", required=True)
+    p_atlas_check = atlas_sub.add_parser(
+        "check",
+        parents=[sub_common],
+        help="Print your country's live Atlas censorship, DPI-prior and evasion signals as free JSON/text",
+    )
+    p_atlas_check.add_argument(
+        "--country",
+        help="2-letter ISO code (default: auto-detected from the Voidly edge trace, no third-party geo lookup)",
+    )
+    p_atlas_check.add_argument(
+        "--risk",
+        action="store_true",
+        help="Include the risk-band summary line (the free report always prints it; flag kept for clarity)",
+    )
+    p_atlas_check.set_defaults(func=_cmd_atlas_check)
 
     p_snap = sub.add_parser("snapshot", parents=[sub_common], help="Capture a tamper-evident SHA-256 snapshot of live public observatory data")
     p_snap.add_argument("-o", "--output", required=True, help="Output JSON snapshot file path")
