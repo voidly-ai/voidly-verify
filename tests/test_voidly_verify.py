@@ -756,6 +756,9 @@ class TestPQTLSReadiness(unittest.TestCase):
             self.assertIn(PQ_FIX_RECEIPT_UTM, out)
             self.assertIn(PQ_SHIELD_UTM, out)
             self.assertIn("Shield Pass ($29", out)
+            # Proof-First $1 rung must ride the classical-only hint (FAIL moment only).
+            self.assertIn("voidly.ai/pq-pro?utm_source=voidly-verify-cli", out)
+            self.assertIn("$1 Proof Month", out)
 
             # --json must stay pure JSON with no hint.
             bufj = io.StringIO()

@@ -55,6 +55,10 @@ PQ_PATCH_UTM = (
     "https://voidly.ai/pq-patch"
     "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical"
 )
+PQ_PROOF_MONTH_UTM = (
+    "https://voidly.ai/pq-pro"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_proofmonth"
+)
 PQ_RECEIPT_UTM = (
     "https://voidly.ai/pq-receipt"
     "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_receipt"
@@ -87,6 +91,7 @@ PQ_CLASSICAL_HINT = (
     f"  Free instant self-serve audit for any host, no email: {PQ_AUDIT_UTM}\n"
     f"  Free 7-command patch recipe and the dated gap list, no email: {PQ_PATCH_UTM}\n"
     f"  Free worked example, no email: {PQ_FIX_SAMPLE_UTM}\n"
+    f"  Scan first, then if your own endpoint still answers classical-only: $1 Proof Month — 30 days of the post-quantum desktop tunnel (one-time, one device, nothing auto-renews): {PQ_PROOF_MONTH_UTM}\n"
     f"  Instant dated receipt for one hostname, no email ($9 one-time, renders the second you pay): {PQ_RECEIPT_UTM}\n"
     f"  Watch it instead: monthly re-scan of one hostname + an email the day it flips to hybrid PQ, plus the exact config line 14 days before its cert expires ($19/yr, cancel anytime): {PQ_RENEWAL_WATCH_UTM}\n"
     f"  Not shipping the fix yet? Dated one-hostname baseline + before/after, Shield Pass ($29 one-time, 48h): {PQ_SHIELD_UTM}\n"
