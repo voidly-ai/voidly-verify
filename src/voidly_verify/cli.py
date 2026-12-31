@@ -59,6 +59,10 @@ PQ_PROOF_MONTH_UTM = (
     "https://voidly.ai/pq-pro"
     "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_proofmonth"
 )
+PQ_TICKET_UTM = (
+    "https://voidly.ai/pq-audit"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_ticket"
+)
 PQ_RECEIPT_UTM = (
     "https://voidly.ai/pq-receipt"
     "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_receipt"
@@ -143,6 +147,66 @@ def _print_pq_classical_hint(payload: dict[str, Any]) -> None:
         return
     print("")
     print(PQ_CLASSICAL_HINT)
+
+
+def render_pq_ticket_markdown(payload: dict[str, Any]) -> str:
+    """Render a paste-ready GitHub issue body for a classical-only pq-tls finding.
+
+    The scan is the free gift; the markdown is the artifact a developer files in
+    their own repo. Every filed issue carries a dated, reproducible measurement
+    and one link back to the public scorecard.
+    """
+    results = payload.get("results") or []
+    classical = [r for r in results if not r.get("pq_kex")]
+    total = payload.get("hosts_total", len(results))
+    scanned_at = payload.get("scanned_at", "unknown")
+    host_list = ",".join(str(r.get("host")) for r in classical)
+
+    if not classical:
+        return "\n".join(
+            [
+                f"## Post-quantum TLS 1.3 readiness: {total}/{total} hosts negotiate hybrid PQ",
+                "",
+                f"Measured {scanned_at} with `voidly-verify {__version__}`.",
+                "",
+                f"Public scorecard, re-measured daily: {PQ_TICKET_UTM}",
+            ]
+        )
+
+    lines = [
+        f"## Post-quantum TLS 1.3 readiness: {len(classical)} of {total} host(s) still classical-only",
+        "",
+        f"Measured **{scanned_at}** with `voidly-verify {__version__}` — one vantage point, "
+        "TLS handshake only (hybrid key exchange; CertificateVerify signatures are still classical).",
+        "",
+        "| Host | PQ KEX | Negotiated group | Signature |",
+        "| --- | --- | --- | --- |",
+    ]
+    for r in classical:
+        lines.append(
+            f"| `{r.get('host')}` | NO | `{r.get('group') or '-'}` | `{r.get('sig_alg') or '-'}` |"
+        )
+    lines += [
+        "",
+        "**Why it matters:** a classical-only key exchange means traffic recorded today can be "
+        "decrypted later, once a cryptographically-relevant quantum computer exists "
+        "(harvest-now-decrypt-later). Negotiating `X25519MLKEM768` is a server-side upgrade — "
+        "no client change required.",
+        "",
+        "**Reproduce:**",
+        "",
+        "```sh",
+        "pip install voidly-verify",
+        f"voidly-verify pq-tls --hosts {host_list}",
+        "```",
+        "",
+        f"Public scorecard (re-measured daily): {PQ_TICKET_UTM}",
+    ]
+    if _cta_allowed():
+        lines.append(
+            f"Want a dated before/after receipt once it ships: {PQ_FIX_RECEIPT_UTM}"
+        )
+    return "\n".join(lines)
 
 
 def _cmd_audit(args: argparse.Namespace) -> int:
@@ -627,6 +691,8 @@ def _cmd_pq_tls(args: argparse.Namespace) -> int:
 
     if args.json:
         _emit_json(payload)
+    elif args.markdown:
+        print(render_pq_ticket_markdown(payload))
     else:
         print("Voidly Pre-Q-Day PQ TLS Readiness (hybrid KEX: X25519MLKEM768 + X25519)")
         print(f"  scanned_at: {payload['scanned_at']}  hosts: {payload['hosts_total']}  duration: {payload['duration_sec']}s")
@@ -725,6 +791,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_pq.add_argument("--openssl", help="Path to an OpenSSL >= 3.5 binary (default: auto-detect)")
     p_pq.add_argument("-o", "--output", help="Write the full JSON payload to this path")
     p_pq.add_argument("--fail-on-classical", action="store_true", help="Exit 1 if any host negotiated classical-only KEX")
+    p_pq.add_argument(
+        "--markdown",
+        action="store_true",
+        help="Print a paste-ready GitHub issue body instead of the table (pipe it straight into your tracker)",
+    )
     p_pq.set_defaults(func=_cmd_pq_tls)
 
     p_hmac = sub.add_parser("hmac", parents=[sub_common], help="Verify a Voidly Sentinel X-Voidly-Signature HMAC-SHA256 webhook")

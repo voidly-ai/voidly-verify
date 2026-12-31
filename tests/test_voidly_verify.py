@@ -776,6 +776,40 @@ class TestPQTLSReadiness(unittest.TestCase):
         finally:
             cli.scan_hosts = orig
 
+    def test_markdown_ticket_is_paste_ready_and_utm_tagged(self) -> None:
+        from voidly_verify import cli
+
+        orig = cli.scan_hosts
+        cli.scan_hosts = lambda *a, **k: self._pq_stub(1)
+        try:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com", "--markdown"]), 0)
+            out = buf.getvalue()
+            # Paste-ready GitHub issue: heading, dated measurement, host table, repro.
+            self.assertIn("still classical-only", out)
+            self.assertIn("2026-12-28T18:00:00Z", out)
+            self.assertIn("| `example.com` | NO | `X25519` | `RSA-PSS` |", out)
+            self.assertIn("pip install voidly-verify", out)
+            self.assertIn("voidly-verify pq-tls --hosts example.com", out)
+            self.assertIn("utm_campaign=voidly_verify_pqtls_ticket", out)
+            # Opt-out silences the paid receipt line but keeps the scorecard link.
+            with mock.patch.dict(os.environ, {CTA_OPT_OUT_ENV: "1"}):
+                bufo = io.StringIO()
+                with redirect_stdout(bufo):
+                    self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com", "--markdown"]), 0)
+                self.assertNotIn("pq-fix", bufo.getvalue())
+                self.assertIn("pq-audit", bufo.getvalue())
+            # --json still wins over --markdown.
+            bufj = io.StringIO()
+            with redirect_stdout(bufj):
+                self.assertEqual(
+                    cli.main(["pq-tls", "--hosts", "example.com", "--json", "--markdown"]), 0
+                )
+            self.assertEqual(json.loads(bufj.getvalue())["hosts_total"], 1)
+        finally:
+            cli.scan_hosts = orig
+
     def test_classical_hint_absent_when_no_classical_hosts(self) -> None:
         from voidly_verify import cli
 
