@@ -139,6 +139,24 @@ def _print_pro_cta() -> None:
     print(PRO_CTA_LINE)
 
 
+# PASS-moment CTA: the scan just proved the fix worked. Sell the *proof* (signed,
+# dated artifact for a compliance file), not the VPN — the buyer here is the
+# engineer who just closed the ticket and now has to show an auditor it stays closed.
+PQ_SHIELD_1CLICK_UTM = (
+    "https://buy.stripe.com/9B6cN44Kl3c06RYbPRgfu0r"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=pq_hybrid_proof_shield29"
+)
+PQ_FIX_RECEIPT_1CLICK_UTM = (
+    "https://buy.stripe.com/aFadR80u58wk5NUcTVgfu0l"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=pq_hybrid_proof_receipt99"
+)
+PQ_HYBRID_PROOF_HINT = (
+    "  Every host above negotiated hybrid PQ (ML-KEM) — that block is a dated, reproducible record.\n"
+    f"  Signed, dated proof of it for one hostname, 48h, no account ($29): {PQ_SHIELD_1CLICK_UTM}\n"
+    f"  Re-measure after a regression, before/after signed receipt ($99): {PQ_FIX_RECEIPT_1CLICK_UTM}"
+)
+
+
 def _print_pq_classical_hint(payload: dict[str, Any]) -> None:
     """Point classical-only scan results at the free specimen and the paid Fix Receipt.
 
@@ -153,6 +171,22 @@ def _print_pq_classical_hint(payload: dict[str, Any]) -> None:
     print("")
     print(PQ_CLASSICAL_HINT)
 
+
+
+def _print_pq_hybrid_proof_hint(payload: dict[str, Any]) -> None:
+    """PASS-moment CTA: offer the signed, dated proof when every host came back hybrid.
+
+    Prints when stdout is redirected too (CI logs are where a green pq-tls gate is
+    read and pasted into a change record). Skipped for --json and VOIDLY_VERIFY_NO_CTA.
+    """
+    if not _cta_allowed():
+        return
+    if payload.get("pq_hybrid_absent", 0) > 0:
+        return
+    if payload.get("pq_hybrid_ok", 0) <= 0:
+        return
+    print("")
+    print(PQ_HYBRID_PROOF_HINT)
 
 def render_pq_ticket_markdown(payload: dict[str, Any]) -> str:
     """Render a paste-ready GitHub issue body for a classical-only pq-tls finding.
@@ -711,6 +745,7 @@ def _cmd_pq_tls(args: argparse.Namespace) -> int:
         print("  Limit: hybrid KEX only; CertificateVerify signatures and WebPKI chains are still classical.")
         print("  Single vantage point, single point in time.")
         _print_pq_classical_hint(payload)
+        _print_pq_hybrid_proof_hint(payload)
         _print_pro_cta()
 
     if args.fail_on_classical and payload["pq_hybrid_absent"] > 0:
