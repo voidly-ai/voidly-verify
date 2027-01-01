@@ -929,7 +929,9 @@ class AtlasCheckRiskTests(unittest.TestCase):
             self.assertEqual(rc2, 0)
             out = buf2.getvalue()
             self.assertIn(cli_mod.ATLAS_PROOF_HINT, out)
-            self.assertIn("buy.stripe.com/5kQ28q3GhbIw3FM079gfu0I", out)
+            # The 2026-12-30 snapshot is free: the tool points at the release and never sells that file.
+            self.assertIn("releases/tag/atlas-snapshot-2026-12-30", out)
+            self.assertNotIn("5kQ28q3GhbIw3FM079gfu0I", out)
             self.assertIn("Cite this free report", out)
         finally:
             cli_mod.VoidlyClient = orig

@@ -86,15 +86,11 @@ ATLAS_FREE_RELEASE_UTM = (
     "https://github.com/voidly-ai/voidly-verify/releases/tag/atlas-snapshot-2026-12-30"
     "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=atlas_check_risk"
 )
-ATLAS_SIGNED_PACK_UTM = (
-    "https://buy.stripe.com/5kQ28q3GhbIw3FM079gfu0I"
-    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=atlas_check_risk49"
-)
 ATLAS_RENEWAL_WATCH_UTM = PQ_RENEWAL_WATCH_UTM
 ATLAS_PROOF_HINT = (
     "  The report above is free and unsigned — cite the API URLs + timestamps as-is.\n"
-    f"  Free signed-format snapshot + offline verifier (run it yourself, no email): {ATLAS_FREE_RELEASE_UTM}\n"
-    f"  Ed25519-signed Atlas snapshot record, 130 countries / 11.4M OONI measurements, one-time ($49, no renewal): {ATLAS_SIGNED_PACK_UTM}\n"
+    f"  Free Ed25519-signed snapshot of 2026-12-30 + offline verifier (run it yourself, no email): {ATLAS_FREE_RELEASE_UTM}\n"
+    "  Need a newer date? Write to support@voidly.ai for a quote.\n"
     f"  Watch one hostname instead: monthly re-scan + email the day it flips to hybrid PQ ($19/yr, cancel anytime): {ATLAS_RENEWAL_WATCH_UTM}"
 )
 # Lean 4-line FAIL footer: 8 competing links caused choice overload. One free
