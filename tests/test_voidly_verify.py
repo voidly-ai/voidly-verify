@@ -33,7 +33,9 @@ from voidly_verify import (
 )
 from voidly_verify.cli import (
     CTA_OPT_OUT_ENV,
+    PQ_AUDIT_UTM,
     PQ_CLASSICAL_HINT,
+    PQ_PROOF_MONTH_1CLICK_UTM,
     PQ_SHIELD_UTM,
     PQ_FIX_RECEIPT_UTM,
     PQ_FIX_SAMPLE_UTM,
@@ -752,13 +754,19 @@ class TestPQTLSReadiness(unittest.TestCase):
                 self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com"]), 0)
             out = buf.getvalue()
             self.assertIn(PQ_CLASSICAL_HINT, out)
-            self.assertIn(PQ_FIX_SAMPLE_UTM, out)
-            self.assertIn(PQ_FIX_RECEIPT_UTM, out)
-            self.assertIn(PQ_SHIELD_UTM, out)
-            self.assertIn("Shield Pass ($29", out)
-            # Proof-First $1 rung must ride the classical-only hint (FAIL moment only).
-            self.assertIn("voidly.ai/pq-pro?utm_source=voidly-verify-cli", out)
+            # Lean FAIL footer (0.2.19): one free CTA + one paid one-click CTA,
+            # plus a single "read first" link that lists the rest of the ladder.
+            self.assertIn(PQ_AUDIT_UTM, out)
+            self.assertIn(PQ_PROOF_MONTH_1CLICK_UTM, out)
+            self.assertIn("buy.stripe.com/14A9AS3Ghh2Q5NUg67gfu0B", out)
             self.assertIn("$1 Proof Month", out)
+            self.assertIn("voidly.ai/pq-pro?utm_source=voidly-verify-cli", out)
+            hint_lines = [
+                ln
+                for ln in out.splitlines()
+                if ln.startswith("  ") and ("http" in ln or "classical-only X25519" in ln)
+            ]
+            self.assertEqual(len(hint_lines), 4)
 
             # --json must stay pure JSON with no hint.
             bufj = io.StringIO()

@@ -59,6 +59,13 @@ PQ_PROOF_MONTH_UTM = (
     "https://voidly.ai/pq-pro"
     "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_proofmonth"
 )
+# Direct one-click Stripe Payment Link for the $1 Proof Month (same SKU as the
+# /pq-pro "Start the $1 Proof Month" button). Removes the landing-page hop so
+# the FAIL moment converts in a single click with no form and no reply needed.
+PQ_PROOF_MONTH_1CLICK_UTM = (
+    "https://buy.stripe.com/14A9AS3Ghh2Q5NUg67gfu0B"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_proofmonth_1click"
+)
 PQ_TICKET_UTM = (
     "https://voidly.ai/pq-audit"
     "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_ticket"
@@ -90,16 +97,14 @@ ATLAS_PROOF_HINT = (
     f"  Ed25519-signed Atlas snapshot record, 130 countries / 11.4M OONI measurements, one-time ($49, no renewal): {ATLAS_SIGNED_PACK_UTM}\n"
     f"  Watch one hostname instead: monthly re-scan + email the day it flips to hybrid PQ ($19/yr, cancel anytime): {ATLAS_RENEWAL_WATCH_UTM}"
 )
+# Lean 4-line FAIL footer: 8 competing links caused choice overload. One free
+# CTA, one paid one-click CTA (direct Stripe Payment Link for the $1 Proof
+# Month), and one link to the free patch recipe + the rest of the ladder.
 PQ_CLASSICAL_HINT = (
     "  One or more hosts above still answer classical-only X25519 (no ML-KEM hybrid KEX).\n"
     f"  Free instant self-serve audit for any host, no email: {PQ_AUDIT_UTM}\n"
-    f"  Free 7-command patch recipe and the dated gap list, no email: {PQ_PATCH_UTM}\n"
-    f"  Free worked example, no email: {PQ_FIX_SAMPLE_UTM}\n"
-    f"  Scan first, then if your own endpoint still answers classical-only: $1 Proof Month — 30 days of the post-quantum desktop tunnel (one-time, one device, nothing auto-renews): {PQ_PROOF_MONTH_UTM}\n"
-    f"  Instant dated receipt for one hostname, no email ($9 one-time, renders the second you pay): {PQ_RECEIPT_UTM}\n"
-    f"  Watch it instead: monthly re-scan of one hostname + an email the day it flips to hybrid PQ, plus the exact config line 14 days before its cert expires ($19/yr, cancel anytime): {PQ_RENEWAL_WATCH_UTM}\n"
-    f"  Not shipping the fix yet? Dated one-hostname baseline + before/after, Shield Pass ($29 one-time, 48h): {PQ_SHIELD_UTM}\n"
-    f"  Dated before/after record for one hostname ($99 one-time, nothing renews): {PQ_FIX_RECEIPT_UTM}"
+    f"  Own endpoint still classical-only? $1 Proof Month — one click, no form, 30 days of the post-quantum desktop tunnel (one device, nothing auto-renews): {PQ_PROOF_MONTH_1CLICK_UTM}\n"
+    f"  Free 7-command patch recipe, worked example, and the full ladder ($9 receipt, $19/yr watch, $29 Shield Pass, $99 record): {PQ_PROOF_MONTH_UTM}"
 )
 
 
