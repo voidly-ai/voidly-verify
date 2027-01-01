@@ -55,6 +55,21 @@ PQ_PATCH_UTM = (
     "https://voidly.ai/pq-patch"
     "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_classical"
 )
+PQ_PROOF_MONTH_UTM = (
+    "https://voidly.ai/pq-pro"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_proofmonth"
+)
+# Direct one-click Stripe Payment Link for the $1 Proof Month (same SKU as the
+# /pq-pro "Start the $1 Proof Month" button). Removes the landing-page hop so
+# the FAIL moment converts in a single click with no form and no reply needed.
+PQ_PROOF_MONTH_1CLICK_UTM = (
+    "https://buy.stripe.com/14A9AS3Ghh2Q5NUg67gfu0B"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_proofmonth_1click"
+)
+PQ_TICKET_UTM = (
+    "https://voidly.ai/pq-audit"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_ticket"
+)
 PQ_RECEIPT_UTM = (
     "https://voidly.ai/pq-receipt"
     "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=voidly_verify_pqtls_receipt"
@@ -82,15 +97,14 @@ ATLAS_PROOF_HINT = (
     f"  Ed25519-signed Atlas snapshot record, 130 countries / 11.4M OONI measurements, one-time ($49, no renewal): {ATLAS_SIGNED_PACK_UTM}\n"
     f"  Watch one hostname instead: monthly re-scan + email the day it flips to hybrid PQ ($19/yr, cancel anytime): {ATLAS_RENEWAL_WATCH_UTM}"
 )
+# Lean 4-line FAIL footer: 8 competing links caused choice overload. One free
+# CTA, one paid one-click CTA (direct Stripe Payment Link for the $1 Proof
+# Month), and one link to the free patch recipe + the rest of the ladder.
 PQ_CLASSICAL_HINT = (
     "  One or more hosts above still answer classical-only X25519 (no ML-KEM hybrid KEX).\n"
     f"  Free instant self-serve audit for any host, no email: {PQ_AUDIT_UTM}\n"
-    f"  Free 7-command patch recipe and the dated gap list, no email: {PQ_PATCH_UTM}\n"
-    f"  Free worked example, no email: {PQ_FIX_SAMPLE_UTM}\n"
-    f"  Instant dated receipt for one hostname, no email ($9 one-time, renders the second you pay): {PQ_RECEIPT_UTM}\n"
-    f"  Watch it instead: monthly re-scan of one hostname + an email the day it flips to hybrid PQ, plus the exact config line 14 days before its cert expires ($19/yr, cancel anytime): {PQ_RENEWAL_WATCH_UTM}\n"
-    f"  Not shipping the fix yet? Dated one-hostname baseline + before/after, Shield Pass ($29 one-time, 48h): {PQ_SHIELD_UTM}\n"
-    f"  Dated before/after record for one hostname ($99 one-time, nothing renews): {PQ_FIX_RECEIPT_UTM}"
+    f"  Own endpoint still classical-only? $1 Proof Month — one click, no form, 30 days of the post-quantum desktop tunnel (one device, nothing auto-renews): {PQ_PROOF_MONTH_1CLICK_UTM}\n"
+    f"  Free 7-command patch recipe, worked example, and the full ladder ($9 receipt, $19/yr watch, $29 Shield Pass, $99 record): {PQ_PROOF_MONTH_UTM}"
 )
 
 
@@ -138,6 +152,66 @@ def _print_pq_classical_hint(payload: dict[str, Any]) -> None:
         return
     print("")
     print(PQ_CLASSICAL_HINT)
+
+
+def render_pq_ticket_markdown(payload: dict[str, Any]) -> str:
+    """Render a paste-ready GitHub issue body for a classical-only pq-tls finding.
+
+    The scan is the free gift; the markdown is the artifact a developer files in
+    their own repo. Every filed issue carries a dated, reproducible measurement
+    and one link back to the public scorecard.
+    """
+    results = payload.get("results") or []
+    classical = [r for r in results if not r.get("pq_kex")]
+    total = payload.get("hosts_total", len(results))
+    scanned_at = payload.get("scanned_at", "unknown")
+    host_list = ",".join(str(r.get("host")) for r in classical)
+
+    if not classical:
+        return "\n".join(
+            [
+                f"## Post-quantum TLS 1.3 readiness: {total}/{total} hosts negotiate hybrid PQ",
+                "",
+                f"Measured {scanned_at} with `voidly-verify {__version__}`.",
+                "",
+                f"Public scorecard, re-measured daily: {PQ_TICKET_UTM}",
+            ]
+        )
+
+    lines = [
+        f"## Post-quantum TLS 1.3 readiness: {len(classical)} of {total} host(s) still classical-only",
+        "",
+        f"Measured **{scanned_at}** with `voidly-verify {__version__}` — one vantage point, "
+        "TLS handshake only (hybrid key exchange; CertificateVerify signatures are still classical).",
+        "",
+        "| Host | PQ KEX | Negotiated group | Signature |",
+        "| --- | --- | --- | --- |",
+    ]
+    for r in classical:
+        lines.append(
+            f"| `{r.get('host')}` | NO | `{r.get('group') or '-'}` | `{r.get('sig_alg') or '-'}` |"
+        )
+    lines += [
+        "",
+        "**Why it matters:** a classical-only key exchange means traffic recorded today can be "
+        "decrypted later, once a cryptographically-relevant quantum computer exists "
+        "(harvest-now-decrypt-later). Negotiating `X25519MLKEM768` is a server-side upgrade — "
+        "no client change required.",
+        "",
+        "**Reproduce:**",
+        "",
+        "```sh",
+        "pip install voidly-verify",
+        f"voidly-verify pq-tls --hosts {host_list}",
+        "```",
+        "",
+        f"Public scorecard (re-measured daily): {PQ_TICKET_UTM}",
+    ]
+    if _cta_allowed():
+        lines.append(
+            f"Want a dated before/after receipt once it ships: {PQ_FIX_RECEIPT_UTM}"
+        )
+    return "\n".join(lines)
 
 
 def _cmd_audit(args: argparse.Namespace) -> int:
@@ -622,6 +696,8 @@ def _cmd_pq_tls(args: argparse.Namespace) -> int:
 
     if args.json:
         _emit_json(payload)
+    elif args.markdown:
+        print(render_pq_ticket_markdown(payload))
     else:
         print("Voidly Pre-Q-Day PQ TLS Readiness (hybrid KEX: X25519MLKEM768 + X25519)")
         print(f"  scanned_at: {payload['scanned_at']}  hosts: {payload['hosts_total']}  duration: {payload['duration_sec']}s")
@@ -720,6 +796,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_pq.add_argument("--openssl", help="Path to an OpenSSL >= 3.5 binary (default: auto-detect)")
     p_pq.add_argument("-o", "--output", help="Write the full JSON payload to this path")
     p_pq.add_argument("--fail-on-classical", action="store_true", help="Exit 1 if any host negotiated classical-only KEX")
+    p_pq.add_argument(
+        "--markdown",
+        action="store_true",
+        help="Print a paste-ready GitHub issue body instead of the table (pipe it straight into your tracker)",
+    )
     p_pq.set_defaults(func=_cmd_pq_tls)
 
     p_hmac = sub.add_parser("hmac", parents=[sub_common], help="Verify a Voidly Sentinel X-Voidly-Signature HMAC-SHA256 webhook")

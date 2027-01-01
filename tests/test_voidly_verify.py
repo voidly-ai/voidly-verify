@@ -33,7 +33,9 @@ from voidly_verify import (
 )
 from voidly_verify.cli import (
     CTA_OPT_OUT_ENV,
+    PQ_AUDIT_UTM,
     PQ_CLASSICAL_HINT,
+    PQ_PROOF_MONTH_1CLICK_UTM,
     PQ_SHIELD_UTM,
     PQ_FIX_RECEIPT_UTM,
     PQ_FIX_SAMPLE_UTM,
@@ -752,10 +754,19 @@ class TestPQTLSReadiness(unittest.TestCase):
                 self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com"]), 0)
             out = buf.getvalue()
             self.assertIn(PQ_CLASSICAL_HINT, out)
-            self.assertIn(PQ_FIX_SAMPLE_UTM, out)
-            self.assertIn(PQ_FIX_RECEIPT_UTM, out)
-            self.assertIn(PQ_SHIELD_UTM, out)
-            self.assertIn("Shield Pass ($29", out)
+            # Lean FAIL footer (0.2.19): one free CTA + one paid one-click CTA,
+            # plus a single "read first" link that lists the rest of the ladder.
+            self.assertIn(PQ_AUDIT_UTM, out)
+            self.assertIn(PQ_PROOF_MONTH_1CLICK_UTM, out)
+            self.assertIn("buy.stripe.com/14A9AS3Ghh2Q5NUg67gfu0B", out)
+            self.assertIn("$1 Proof Month", out)
+            self.assertIn("voidly.ai/pq-pro?utm_source=voidly-verify-cli", out)
+            hint_lines = [
+                ln
+                for ln in out.splitlines()
+                if ln.startswith("  ") and ("http" in ln or "classical-only X25519" in ln)
+            ]
+            self.assertEqual(len(hint_lines), 4)
 
             # --json must stay pure JSON with no hint.
             bufj = io.StringIO()
@@ -770,6 +781,40 @@ class TestPQTLSReadiness(unittest.TestCase):
                 with redirect_stdout(bufo):
                     self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com"]), 0)
                 self.assertNotIn("pq-fix", bufo.getvalue())
+        finally:
+            cli.scan_hosts = orig
+
+    def test_markdown_ticket_is_paste_ready_and_utm_tagged(self) -> None:
+        from voidly_verify import cli
+
+        orig = cli.scan_hosts
+        cli.scan_hosts = lambda *a, **k: self._pq_stub(1)
+        try:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com", "--markdown"]), 0)
+            out = buf.getvalue()
+            # Paste-ready GitHub issue: heading, dated measurement, host table, repro.
+            self.assertIn("still classical-only", out)
+            self.assertIn("2026-12-28T18:00:00Z", out)
+            self.assertIn("| `example.com` | NO | `X25519` | `RSA-PSS` |", out)
+            self.assertIn("pip install voidly-verify", out)
+            self.assertIn("voidly-verify pq-tls --hosts example.com", out)
+            self.assertIn("utm_campaign=voidly_verify_pqtls_ticket", out)
+            # Opt-out silences the paid receipt line but keeps the scorecard link.
+            with mock.patch.dict(os.environ, {CTA_OPT_OUT_ENV: "1"}):
+                bufo = io.StringIO()
+                with redirect_stdout(bufo):
+                    self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com", "--markdown"]), 0)
+                self.assertNotIn("pq-fix", bufo.getvalue())
+                self.assertIn("pq-audit", bufo.getvalue())
+            # --json still wins over --markdown.
+            bufj = io.StringIO()
+            with redirect_stdout(bufj):
+                self.assertEqual(
+                    cli.main(["pq-tls", "--hosts", "example.com", "--json", "--markdown"]), 0
+                )
+            self.assertEqual(json.loads(bufj.getvalue())["hosts_total"], 1)
         finally:
             cli.scan_hosts = orig
 
