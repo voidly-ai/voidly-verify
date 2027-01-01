@@ -933,3 +933,34 @@ class AtlasCheckRiskTests(unittest.TestCase):
             self.assertIn("Cite this free report", out)
         finally:
             cli_mod.VoidlyClient = orig
+
+
+class PqHybridProofHintTests(unittest.TestCase):
+    """0.2.20: PASS-moment monetization — signed proof when every host is hybrid."""
+
+    def test_hybrid_proof_hint_fires_on_all_hybrid_and_guards(self) -> None:
+        from voidly_verify import cli
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            cli._print_pq_hybrid_proof_hint(
+                {"pq_hybrid_ok": 3, "pq_hybrid_absent": 0, "pq_classical_only": 0}
+            )
+        out = buf.getvalue()
+        self.assertIn("$29", out)
+        self.assertIn("$99", out)
+        self.assertIn("buy.stripe.com/9B6cN44Kl3c06RYbPRgfu0r", out)
+        self.assertIn("buy.stripe.com/aFadR80u58wk5NUcTVgfu0l", out)
+        self.assertIn("utm_source=voidly-verify-cli", out)
+
+        # any classical-only host -> the FAIL hint owns the slot, not this one
+        buf2 = io.StringIO()
+        with redirect_stdout(buf2):
+            cli._print_pq_hybrid_proof_hint({"pq_hybrid_ok": 2, "pq_hybrid_absent": 1})
+        self.assertEqual(buf2.getvalue(), "")
+
+        # nothing measured -> silent
+        buf3 = io.StringIO()
+        with redirect_stdout(buf3):
+            cli._print_pq_hybrid_proof_hint({"pq_hybrid_ok": 0, "pq_hybrid_absent": 0})
+        self.assertEqual(buf3.getvalue(), "")
