@@ -141,8 +141,8 @@ def build_country_risk_report(
             "data_stale": censorship_index.get("dataStale"),
             "signed_proof_included": False,
             "signed_proof_note": (
-                "This output is unsigned live data. The Ed25519-signed Atlas snapshot is the paid, "
-                "hash-anchored record; the free snapshot + verifier are on the atlas-snapshot-2026-12-30 release."
+                "This output is unsigned live data. A free, dated, Ed25519-signed Atlas snapshot and its "
+                "offline verifier are on the atlas-snapshot-2026-12-30 release."
             ),
         },
         "honest_notes": list(HONEST_NOTES),
