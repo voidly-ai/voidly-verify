@@ -26,7 +26,7 @@ from .verify import (
     verify_vpn_availability,
 )
 
-__version__ = "0.2.26"
+__version__ = "0.2.28"
 
 __all__ = [
     "DEFAULT_BASE_URL",

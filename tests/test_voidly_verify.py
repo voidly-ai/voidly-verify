@@ -759,7 +759,7 @@ class TestPQTLSReadiness(unittest.TestCase):
             self.assertIn(PQ_AUDIT_UTM, out)
             self.assertIn(PQ_PROOF_MONTH_1CLICK_UTM, out)
             self.assertIn("buy.stripe.com/14A9AS3Ghh2Q5NUg67gfu0B", out)
-            self.assertIn("$1 Proof Month", out)
+            self.assertIn("$1/month Voidly VPN Pro", out)
             self.assertIn("voidly.ai/pq-pro?utm_source=voidly-verify-cli", out)
             hint_lines = [
                 ln
@@ -781,6 +781,43 @@ class TestPQTLSReadiness(unittest.TestCase):
                 with redirect_stdout(bufo):
                     self.assertEqual(cli.main(["pq-tls", "--hosts", "example.com"]), 0)
                 self.assertNotIn("pq-fix", bufo.getvalue())
+        finally:
+            cli.scan_hosts = orig
+
+    def test_blindspot_precheck_prints_pilot_cta_and_exit_codes(self) -> None:
+        from voidly_verify import cli
+
+        orig = cli.scan_hosts
+        try:
+            # Classical-only host -> exit 1 + $99 pilot CTA with UTM.
+            cli.scan_hosts = lambda *a, **k: self._pq_stub(1)
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                self.assertEqual(cli.main(["blindspot", "--domain", "example.com"]), 1)
+            out = buf.getvalue()
+            self.assertIn("$99 Blindspot Pilot", out)
+            self.assertIn("buy.stripe.com/9B66oGfoZaEs0tAg67gfu1h", out)
+            self.assertIn("utm_campaign=blindspot_pilot_99", out)
+            self.assertIn("hybrid PQ KEX (X25519MLKEM768): NO", out)
+
+            # --json stays pure JSON with the verdict and pilot link.
+            bufj = io.StringIO()
+            with redirect_stdout(bufj):
+                self.assertEqual(cli.main(["blindspot", "--domain", "example.com", "--json"]), 1)
+            payload = json.loads(bufj.getvalue())
+            self.assertEqual(payload["verdict"], "FAIL")
+            self.assertEqual(payload["pilot_price_usd"], 99)
+            self.assertIn("blindspot_pilot_99", payload["pilot_link"])
+
+            # Hybrid PQ host -> exit 0.
+            pq_stub = self._pq_stub(0)
+            pq_stub["results"][0]["pq_kex"] = True
+            pq_stub["results"][0]["group"] = "X25519MLKEM768"
+            cli.scan_hosts = lambda *a, **k: pq_stub
+            bufp = io.StringIO()
+            with redirect_stdout(bufp):
+                self.assertEqual(cli.main(["blindspot", "--domain", "example.com"]), 0)
+            self.assertIn("hybrid PQ KEX (X25519MLKEM768): yes", bufp.getvalue())
         finally:
             cli.scan_hosts = orig
 

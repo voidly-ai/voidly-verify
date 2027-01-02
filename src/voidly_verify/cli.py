@@ -104,7 +104,7 @@ ATLAS_PROOF_HINT = (
 PQ_CLASSICAL_HINT = (
     "  One or more hosts above still answer classical-only X25519 (no ML-KEM hybrid KEX).\n"
     f"  Free instant self-serve audit for any host, no email: {PQ_AUDIT_UTM}\n"
-    f"  Own endpoint still classical-only? $1 Proof Month — one click, no form, 30 days of the post-quantum desktop tunnel (one device, nothing auto-renews): {PQ_PROOF_MONTH_1CLICK_UTM}\n"
+    f"  Own endpoint still classical-only? $1/month Voidly VPN Pro — one click, no form, no promo code (one device, cancel anytime in the Stripe billing portal, 14-day full refund on your first payment): {PQ_PROOF_MONTH_1CLICK_UTM}\n"
     f"  Free 7-command patch recipe, worked example, and the full ladder ($9 receipt, $19/yr watch, $29 Shield Pass, $99 record): {PQ_PROOF_MONTH_UTM}"
 )
 
@@ -123,9 +123,10 @@ SKEPTIC_FEEDS = (
 )
 SKEPTIC_OFFER_HINT = (
     "  Skeptical of a VPN vendor's own numbers? Good — that is the point.\n"
-    "  $1 first month of Voidly VPN Pro with code PROOF1 at checkout, then $12/mo.\n"
-    "  14-day full refund on your first payment. Cancel anytime.\n"
-    f"  {PROOF1_SKEPTIC_UTM}"
+    "  Run the check first. If the receipts hold up, $1/month Voidly VPN Pro is one\n"
+    "  click, no promo code to type: " + PQ_PROOF_MONTH_1CLICK_UTM + "\n"
+    "  One device, cancel anytime in the Stripe billing portal, 14-day full refund on your first payment.\n"
+    f"  Prefer to read the terms first: {PROOF1_SKEPTIC_UTM}"
 )
 
 
@@ -774,6 +775,58 @@ def _cmd_pq_tls(args: argparse.Namespace) -> int:
     return 0
 
 
+BLINDSPOT_PILOT_LINK = (
+    "https://buy.stripe.com/9B66oGfoZaEs0tAg67gfu1h"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=blindspot_pilot_99"
+)
+
+
+def _cmd_blindspot(args: argparse.Namespace) -> int:
+    """Free single-host pre-check that frames the $99 human-reviewed Blindspot Pilot."""
+    targets = clean_hosts([args.domain])
+    if not targets:
+        raise ValueError("--domain must be one valid hostname, e.g. api.example.com")
+    payload = scan_hosts(targets, workers=1, timeout=args.probe_timeout, openssl=args.openssl)
+    row = (payload.get("results") or [{}])[0]
+    host = row.get("host") or targets[0]
+    pq_ok = bool(row.get("pq_kex"))
+    if args.json:
+        _emit_json(
+            {
+                "host": host,
+                "scanned_at": payload.get("scanned_at"),
+                "pq_hybrid_kex": pq_ok,
+                "group": row.get("group"),
+                "sig_alg": row.get("sig_alg"),
+                "error": row.get("error"),
+                "verdict": "PASS" if pq_ok else "FAIL",
+                "pilot_price_usd": 99,
+                "pilot_link": BLINDSPOT_PILOT_LINK,
+            }
+        )
+        return 0 if pq_ok else 1
+    print(f"Voidly Blindspot Pilot — free pre-check for {host}")
+    print("-" * 72)
+    print(f"  scanned_at: {payload.get('scanned_at')}")
+    print(f"  hybrid PQ KEX (X25519MLKEM768): {'yes' if pq_ok else 'NO'}")
+    print(f"  negotiated group: {row.get('group') or '-'}   sig alg: {row.get('sig_alg') or '-'}")
+    if row.get("error"):
+        print(f"  probe note: {row['error']}")
+    print("-" * 72)
+    print("  Pass/fail rule (same rule printed for every host, no editorializing):")
+    print("    PASS = the TLS handshake negotiates a hybrid post-quantum KEX group.")
+    print("    FAIL = classical-only X25519/P-256, or the probe could not complete.")
+    print("  Limit: KEX only — CertificateVerify signatures and WebPKI chains are still classical.")
+    print(f"  Free instant self-serve audit, no email: {PQ_AUDIT_UTM}")
+    print("  Want a human-reviewed version for your own domain or ASN?")
+    print("  $99 Blindspot Pilot — one domain/ASN, up to 5 hosts, 1-page report with")
+    print("  prioritized fixes, delivered in 5 business days to your receipt email.")
+    print("  Paying is the opt-in: we email the report to the Stripe receipt address and")
+    print("  nothing else. No newsletter, no list, no resale.")
+    print(f"  {BLINDSPOT_PILOT_LINK}")
+    return 0 if pq_ok else 1
+
+
 def _skeptic_fetch_raw(url: str, timeout: float) -> tuple[bytes, str]:
     """Fetch a public feed and return (raw bytes, sha256 hex). No auth, no cache."""
     req = urllib.request.Request(
@@ -1017,6 +1070,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Print a paste-ready GitHub issue body instead of the table (pipe it straight into your tracker)",
     )
     p_pq.set_defaults(func=_cmd_pq_tls)
+
+    p_blind = sub.add_parser(
+        "blindspot",
+        parents=[sub_common],
+        help="Free 1-host pre-check, then the $99 human-reviewed Blindspot Pilot (1 domain/ASN, up to 5 hosts)",
+    )
+    p_blind.add_argument("--domain", required=True, help="Hostname to pre-check, e.g. api.example.com")
+    p_blind.add_argument("--probe-timeout", type=float, default=9.0, help="Per-host TLS handshake timeout in seconds (default: 9)")
+    p_blind.add_argument("--openssl", help="Path to an OpenSSL >= 3.5 binary (default: auto-detect)")
+    p_blind.set_defaults(func=_cmd_blindspot)
 
     p_hmac = sub.add_parser("hmac", parents=[sub_common], help="Verify a Voidly Sentinel X-Voidly-Signature HMAC-SHA256 webhook")
     p_hmac.add_argument("--payload", required=True, help="Path to raw webhook request body file")
