@@ -236,6 +236,19 @@ Prefer to wire it into CI? The same probe ships as a GitHub Action: `uses: voidl
 - **Instant, $9, no email:** [voidly.ai/pq-receipt](https://voidly.ai/pq-receipt?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_receipt9) — type a hostname, pay $9, and the dated receipt renders in the same page the second you pay. No email address, no account, no 48-hour wait. It states the exact change to make on your TLS terminator (nginx, HAProxy, Envoy, Caddy, Cloudflare), the one command that turns it into a dated after, and what it does **not** claim (session key only, one vantage point, not a certification).
 - **If you'd rather have it dated for you:** [Shield Pass, $29 one-time](https://voidly.ai/shield-pass?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_ladder) (one hostname baseline, 48h) or the [signed PQ Readiness Report, $299 one-time](https://voidly.ai/pq-report?utm_source=github&utm_medium=oss&utm_campaign=voidly_verify_ladder) (1–15 hostnames, written as the 7-field answer block a reviewer accepts). Both are dated measurements of scanner output — not certifications and not a guarantee of security.
 
+### Free one-domain gap scan: `voidly-verify gap-scan --domain yourcompany.com` (0.2.31)
+
+Probes the apex plus nine common subhosts (`www`, `api`, `app`, `auth`, `mail`, `vpn`, `cdn`, `edge`, `portal`) with an OpenSSL >= 3.5 handshake each and prints one of three verdicts per host: **PASS** (hybrid PQ KEX negotiated), **GAP** (classical-only), or **INSUFFICIENT EVIDENCE** (no answer — a refusal is not a verdict). No email, no account, no signup.
+
+```bash
+pip install -U voidly-verify
+voidly-verify gap-scan --domain yourcompany.com
+voidly-verify gap-scan --domain yourcompany.com --json > gap-scan.json
+```
+
+The report ends with the paid ladder (the $1/month Voidly VPN Pro link, the $9 instant receipt, the $19/month PQ Watch, the $99 Blindspot Pilot, the $299 signed report) — each printed with its own UTM campaign so a click is attributable without any tracking cookie on the visitor.
+
+
 ---
 
 ## Python Library API
