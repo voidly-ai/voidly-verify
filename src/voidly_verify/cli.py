@@ -23,7 +23,7 @@ from .crypto import (
     verify_snapshot_receipt,
 )
 from .dpi import score_dpi_observation
-from .pq_tls import DEFAULT_HOSTS, clean_hosts, scan_hosts
+from .pq_tls import DEFAULT_HOSTS, clean_hosts, scan_hosts, valid_hostname
 from .risk import build_country_risk_report
 from .verify import (
     CheckResult,
@@ -780,6 +780,16 @@ BLINDSPOT_PILOT_LINK = (
     "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=blindspot_pilot_99"
 )
 
+GAP_SCAN_CONSULTANT_LINK = (
+    "https://buy.stripe.com/cNi5kC4Kl4g4ekq7zBgfu0a"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=pq_watch_19"
+)
+GAP_SCAN_BRIEF_LINK = (
+    "https://buy.stripe.com/3cI9AS4KlbIwgsy2fhgfu08"
+    "?utm_source=voidly-verify-cli&utm_medium=cli&utm_campaign=pq_brief_49"
+)
+GAP_SCAN_SUBHOSTS = ("www", "api", "app", "auth", "mail", "vpn", "cdn", "edge", "portal")
+
 
 def _cmd_blindspot(args: argparse.Namespace) -> int:
     """Free single-host pre-check that frames the $99 human-reviewed Blindspot Pilot."""
@@ -825,6 +835,77 @@ def _cmd_blindspot(args: argparse.Namespace) -> int:
     print("  Paying is the opt-in — no newsletter, no list, no resale.")
     print(f"  {BLINDSPOT_PILOT_LINK}")
     return 0 if pq_ok else 1
+
+
+def _cmd_gap_scan(args: argparse.Namespace) -> int:
+    """Free, no-email PQ Gap Scan for one client domain (verdict + one-click CTAs)."""
+    domain = (args.domain or "").strip().lower().rstrip(".")
+    if domain.startswith("https://") or domain.startswith("http://"):
+        domain = domain.split("://", 1)[1].split("/", 1)[0]
+    if not valid_hostname(domain):
+        raise ValueError("--domain must be one valid hostname, e.g. example.com")
+    hosts = [domain]
+    if not domain.startswith("www."):
+        hosts.append("www." + domain)
+    hosts += [f"{sub}.{domain}" for sub in GAP_SCAN_SUBHOSTS if sub != "www"]
+    targets = clean_hosts(hosts)[:10]
+    payload = scan_hosts(targets, workers=min(args.workers, len(targets)), timeout=args.probe_timeout, openssl=args.openssl)
+    rows = payload.get("results") or []
+    answered = [r for r in rows if not r.get("error")]
+    classical = [r for r in answered if not r.get("pq_kex")]
+    hybrid = [r for r in answered if r.get("pq_kex")]
+    if classical:
+        verdict, reason = "GAP", f"{len(classical)} of {len(answered)} answering hosts negotiated classical-only key exchange"
+    elif len(hybrid) >= 2:
+        verdict, reason = "PASS", f"all {len(hybrid)} answering hosts negotiated hybrid post-quantum key exchange"
+    else:
+        verdict, reason = "INSUFFICIENT EVIDENCE", f"only {len(hybrid)} of {len(targets)} candidate hosts answered with hybrid KEX; a refusal is not a verdict"
+    out = {
+        "domain": domain,
+        "scanned_at": payload.get("scanned_at"),
+        "verdict": verdict,
+        "reason": reason,
+        "hosts_probed": len(targets),
+        "hosts_answered": len(answered),
+        "hybrid": len(hybrid),
+        "classical": len(classical),
+        "refused": len(rows) - len(answered),
+        "rows": [
+            {
+                "host": r.get("host"),
+                "pq_hybrid_kex": bool(r.get("pq_kex")),
+                "group": r.get("group"),
+                "sig_alg": r.get("sig_alg"),
+                "error": r.get("error"),
+            }
+            for r in rows
+        ],
+        "reproduce": f"voidly-verify gap-scan --domain {domain}",
+        "consultant_link": GAP_SCAN_CONSULTANT_LINK,
+        "brief_link": GAP_SCAN_BRIEF_LINK,
+    }
+    if args.json:
+        _emit_json(out)
+        return 0 if verdict == "PASS" else (1 if verdict == "GAP" else 2)
+    print(f"Voidly PQ Gap Scan - {domain}   verdict: {verdict}")
+    print("-" * 72)
+    print(f"  scanned_at: {out['scanned_at']}   hosts probed: {len(targets)}   answered: {len(answered)}")
+    print(f"  {reason}")
+    print("-" * 72)
+    for r in rows:
+        state = "REFUSED" if r.get("error") else ("hybrid" if r.get("pq_kex") else "CLASSICAL")
+        detail = r.get("group") or (r.get("error") or "")[:44]
+        print(f"  {r.get('host'):<34} {state:<9} {detail}   sig={r.get('sig_alg') or '-'}")
+    print("-" * 72)
+    print("  Rule: PASS = >=2 answering hosts, all hybrid KEX; GAP = any answering host classical-only;")
+    print("        INSUFFICIENT EVIDENCE = 0-1 answering host (a refusal is not a verdict).")
+    print("  Limit: KEX only. CertificateVerify signatures and WebPKI chains are still classical.")
+    print(f"  Reproduce: voidly-verify gap-scan --domain {domain}")
+    print("  Keep one client domain current: Voidly PQ Watch - $19/mo, monthly cited re-scan of your")
+    print("  public endpoints with a changelog of what flipped (Stripe, cancel anytime):")
+    print(f"    {GAP_SCAN_CONSULTANT_LINK}")
+    print(f"  One-off dated brief for up to 10 hosts ($49): {GAP_SCAN_BRIEF_LINK}")
+    return 0 if verdict == "PASS" else (1 if verdict == "GAP" else 2)
 
 
 def _skeptic_fetch_raw(url: str, timeout: float) -> tuple[bytes, str]:
@@ -1080,6 +1161,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_blind.add_argument("--probe-timeout", type=float, default=9.0, help="Per-host TLS handshake timeout in seconds (default: 9)")
     p_blind.add_argument("--openssl", help="Path to an OpenSSL >= 3.5 binary (default: auto-detect)")
     p_blind.set_defaults(func=_cmd_blindspot)
+    p_gap = sub.add_parser(
+        "gap-scan",
+        parents=[sub_common],
+        help="Free no-email PQ Gap Scan for one client domain: PASS / GAP / INSUFFICIENT EVIDENCE + cited rows",
+    )
+    p_gap.add_argument("--domain", required=True, help="Domain to scan, e.g. example.com (probes example.com, www., api., app., auth., mail., vpn., cdn., edge., portal.)")
+    p_gap.add_argument("--workers", type=int, default=8, help="Concurrent probes (default: 8)")
+    p_gap.add_argument("--probe-timeout", type=float, default=9.0, help="Per-host TLS handshake timeout in seconds (default: 9)")
+    p_gap.add_argument("--openssl", help="Path to an OpenSSL >= 3.5 binary (default: auto-detect)")
+    p_gap.set_defaults(func=_cmd_gap_scan)
 
     p_hmac = sub.add_parser("hmac", parents=[sub_common], help="Verify a Voidly Sentinel X-Voidly-Signature HMAC-SHA256 webhook")
     p_hmac.add_argument("--payload", required=True, help="Path to raw webhook request body file")
