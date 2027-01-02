@@ -819,10 +819,10 @@ def _cmd_blindspot(args: argparse.Namespace) -> int:
     print("  Limit: KEX only — CertificateVerify signatures and WebPKI chains are still classical.")
     print(f"  Free instant self-serve audit, no email: {PQ_AUDIT_UTM}")
     print("  Want a human-reviewed version for your own domain or ASN?")
-    print("  $99 Blindspot Pilot — one domain/ASN, up to 5 hosts, 1-page report with")
-    print("  prioritized fixes, delivered in 5 business days to your receipt email.")
-    print("  Paying is the opt-in: we email the report to the Stripe receipt address and")
-    print("  nothing else. No newsletter, no list, no resale.")
+    print("  $99 Blindspot Pilot — one domain/ASN, up to 5 hosts, a 1-page report with")
+    print("  prioritized fixes, emailed to your Stripe receipt address within 2 business days.")
+    print("  Checkout asks for the domain: it scopes the probe set and nothing else.")
+    print("  Paying is the opt-in — no newsletter, no list, no resale.")
     print(f"  {BLINDSPOT_PILOT_LINK}")
     return 0 if pq_ok else 1
 
