@@ -24,12 +24,26 @@ curl -sS https://voidly.ai/voidly-verify.mjs | node --input-type=module - pq-tls
 
 Exit code `0` = a hybrid key exchange (`X25519MLKEM768`) negotiated. Exit code `2` = classical-only `X25519`. If your reviewer asked for a dated record, the paid rungs turn that same handshake into one:
 
-- **$9 — instant dated receipt, no email:** [pay $9, one click](https://buy.stripe.com/00wbJ02CdbIwgsy5rtgfu0z?utm_source=pypi&utm_medium=pypi_readme_direct&utm_campaign=voidly_verify_fold_0222) — Stripe Checkout, one-time, nothing renews. You land on [voidly.ai/pq-receipt](https://voidly.ai/pq-receipt?utm_source=pypi&utm_medium=pypi_readme&utm_campaign=voidly_verify_fold_0222), type your hostname, and the dated receipt renders in the page. No email address, no account, no 48-hour wait.
-- **$29 — Shield Pass** (one hostname baseline, 48h): [pay $29, one click](https://buy.stripe.com/9B6cN44Kl3c06RYbPRgfu0r?utm_source=pypi&utm_medium=pypi_readme_direct&utm_campaign=voidly_verify_fold_0222) — one-time, nothing renews. What's in it: [voidly.ai/pq-fix](https://voidly.ai/pq-fix?utm_source=pypi&utm_medium=pypi_readme&utm_campaign=voidly_verify_fold_0222)
-- **$99 — Fix Receipt** (dated before/after, 48h): [pay $99, one click](https://buy.stripe.com/aFadR80u58wk5NUcTVgfu0l?utm_source=pypi&utm_medium=pypi_readme_direct&utm_campaign=voidly_verify_fold_0222) — one-time, nothing renews.
-- **$299 — signed PQ Readiness Report** — 1–15 hostnames, written as the 7-field answer block a reviewer accepts, with a signed JSON receipt: [pay $299, one click](https://buy.stripe.com/9B64gyfoZ13Scci4npgfu0y?utm_source=pypi&utm_medium=pypi_readme_direct&utm_campaign=voidly_verify_fold_0222) — details at [voidly.ai/pq-report](https://voidly.ai/pq-report?utm_source=pypi&utm_medium=pypi_readme&utm_campaign=voidly_verify_fold_0222)
+- **$9 — instant dated receipt, no email (the one next step):** [pay $9, one click](https://buy.stripe.com/00wbJ02CdbIwgsy5rtgfu0z?utm_source=pypi&utm_medium=pypi_readme_direct&utm_campaign=one_ask_20270102) — Stripe Checkout, one-time, nothing renews. You land on [voidly.ai/pq-receipt](https://voidly.ai/pq-receipt?utm_source=pypi&utm_medium=pypi_readme&utm_campaign=one_ask_20270102), type your hostname, and the dated receipt renders in the page. No email address, no account, no 48-hour wait. Honest limit: it measures one TLS 1.3 handshake from one vantage point — a dated record, not a certification.
 
 Honest limits on every rung: a dated measurement of the TLS 1.3 key exchange from one vantage point, not a certification and not a guarantee — and 0 of the 82 hosts in the public scorecard present a post-quantum certificate signature today.
+
+Bigger scope, if the $9 receipt is not enough:
+- **$29 — Shield Pass** (one hostname baseline, 48h): [pay $29, one click](https://buy.stripe.com/9B6cN44Kl3c06RYbPRgfu0r?utm_source=pypi&utm_medium=pypi_readme_direct&utm_campaign=one_ask_ladder_20270102) — one-time, nothing renews. What is in it: [voidly.ai/pq-fix](https://voidly.ai/pq-fix?utm_source=pypi&utm_medium=pypi_readme&utm_campaign=one_ask_ladder_20270102)
+- **$99 — Fix Receipt** (dated before/after, 48h): [pay $99, one click](https://buy.stripe.com/aFadR80u58wk5NUcTVgfu0l?utm_source=pypi&utm_medium=pypi_readme_direct&utm_campaign=one_ask_ladder_20270102) — one-time, nothing renews.
+- **$299 — signed PQ Readiness Report** — 1–15 hostnames, written as the 7-field answer block a reviewer accepts, with a signed JSON receipt: [pay $299, one click](https://buy.stripe.com/9B64gyfoZ13Scci4npgfu0y?utm_source=pypi&utm_medium=pypi_readme_direct&utm_campaign=one_ask_ladder_20270102) — details at [voidly.ai/pq-report](https://voidly.ai/pq-report?utm_source=pypi&utm_medium=pypi_readme&utm_campaign=one_ask_ladder_20270102)
+
+### Don't trust a vendor's own numbers? Fetch them twice.
+
+```bash
+pip install voidly-verify
+voidly-verify skeptic
+```
+
+`skeptic` pulls three public Atlas feeds (`/v1/censorship-index`, `/v1/atlas/dpi-fingerprints`, `/v1/atlas/source-agreement`) **twice**, prints the sha256 of both fetches, and samples 3 falsifiable claims with a seed derived from the live data — so anyone running it at the same moment gets the same 3 records. Every claim prints its own `curl … | shasum -a 256` line you can run yourself.
+
+Honest limit: two fetches from one vantage point is a reproducibility check, not a certification.
+
 
 ---
 

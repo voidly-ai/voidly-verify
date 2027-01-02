@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import random
 import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -101,6 +106,26 @@ PQ_CLASSICAL_HINT = (
     f"  Free instant self-serve audit for any host, no email: {PQ_AUDIT_UTM}\n"
     f"  Own endpoint still classical-only? $1 Proof Month — one click, no form, 30 days of the post-quantum desktop tunnel (one device, nothing auto-renews): {PQ_PROOF_MONTH_1CLICK_UTM}\n"
     f"  Free 7-command patch recipe, worked example, and the full ladder ($9 receipt, $19/yr watch, $29 Shield Pass, $99 record): {PQ_PROOF_MONTH_UTM}"
+)
+
+
+# Skeptic mode: the skeptic does not have to trust a single fetch. Each of the
+# three public feeds is fetched twice, byte-hashed, and the sampled claims must
+# come back identical both times — and the same hash is reproducible by hand.
+PROOF1_SKEPTIC_UTM = (
+    "https://voidly.ai/pricing?utm_source=voidly-verify-cli&utm_medium=cli"
+    "&utm_campaign=proof1_skeptic#vpn"
+)
+SKEPTIC_FEEDS = (
+    ("censorship_index", "/v1/censorship-index"),
+    ("dpi_fingerprints", "/v1/atlas/dpi-fingerprints"),
+    ("source_agreement", "/v1/atlas/source-agreement"),
+)
+SKEPTIC_OFFER_HINT = (
+    "  Skeptical of a VPN vendor's own numbers? Good — that is the point.\n"
+    "  $1 first month of Voidly VPN Pro with code PROOF1 at checkout, then $12/mo.\n"
+    "  14-day full refund on your first payment. Cancel anytime.\n"
+    f"  {PROOF1_SKEPTIC_UTM}"
 )
 
 
@@ -749,6 +774,165 @@ def _cmd_pq_tls(args: argparse.Namespace) -> int:
     return 0
 
 
+def _skeptic_fetch_raw(url: str, timeout: float) -> tuple[bytes, str]:
+    """Fetch a public feed and return (raw bytes, sha256 hex). No auth, no cache."""
+    req = urllib.request.Request(
+        url,
+        headers={"Accept": "application/json", "User-Agent": "voidly-verify-skeptic"},
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read()
+    except urllib.error.HTTPError as exc:
+        raise VoidlyClientError(f"HTTP {exc.code} from {url}", status_code=exc.code, url=url) from exc
+    except urllib.error.URLError as exc:
+        raise VoidlyClientError(f"Network error fetching {url}: {exc.reason}", url=url) from exc
+    except TimeoutError as exc:
+        raise VoidlyClientError(f"Timeout fetching {url} after {timeout:.1f}s", url=url) from exc
+    return raw, hashlib.sha256(raw).hexdigest()
+
+
+def _cmd_skeptic(args: argparse.Namespace) -> int:
+    """Fetch 3 public feeds twice, hash both copies, and sample 3 falsifiable claims.
+
+    Nothing here is signed and nothing is a certification: the value is that every
+    claim below is re-derivable by the reader with curl + shasum against the same
+    public URL, and the sampled records must survive two independent fetches.
+    """
+    base = args.base_url.rstrip("/")
+    seed = getattr(args, "seed", None)
+    feeds: dict[str, dict[str, Any]] = {}
+
+    for key, path in SKEPTIC_FEEDS:
+        url = base + path
+        raw_a, sha_a = _skeptic_fetch_raw(url, args.timeout)
+        raw_b, sha_b = _skeptic_fetch_raw(url, args.timeout)
+        parsed = []
+        for raw in (raw_a, raw_b):
+            try:
+                parsed.append(json.loads(raw))
+            except json.JSONDecodeError as exc:
+                raise VoidlyClientError(f"Invalid JSON from {url}: {exc}", url=url) from exc
+        feeds[key] = {
+            "url": url,
+            "sha256_first_fetch": sha_a,
+            "sha256_second_fetch": sha_b,
+            "byte_identical_across_fetches": sha_a == sha_b,
+            "bytes": len(raw_a),
+            "data": parsed[0],
+            "data_b": parsed[1],
+        }
+
+    if seed is None:
+        seed = int(feeds["censorship_index"]["sha256_first_fetch"][:8], 16)
+    rng = random.Random(int(seed))
+
+    def _sample(data: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+        """Build the 3 sampled claims from one fetch. Seeded, so both fetches pick the same records."""
+        r = random.Random(int(seed))
+        out: list[dict[str, Any]] = []
+        countries = data["censorship_index"].get("countries") or []
+        if countries:
+            c = countries[r.randrange(len(countries))]
+            out.append(
+                {
+                    "kind": "censorship_index",
+                    "claim": (
+                        f"{c.get('country')} ({c.get('code')}): score {c.get('score')}/100 "
+                        f"({c.get('level')}), trend {c.get('trend')}, 7d samples {c.get('samples')}, "
+                        f"ingestionAsOf {c.get('ingestionAsOf')}"
+                    ),
+                    "source_url": feeds["censorship_index"]["url"],
+                    "reproduce": f"curl -sS {feeds['censorship_index']['url']} | shasum -a 256",
+                }
+            )
+        fps = data["dpi_fingerprints"].get("fingerprints") or []
+        if fps:
+            fp = fps[r.randrange(len(fps))]
+            out.append(
+                {
+                    "kind": "dpi_fingerprints",
+                    "claim": (
+                        f"DPI fingerprint: vendor={fp.get('vendor')} category={fp.get('category')} "
+                        f"country_prior={fp.get('country_prior')} source={fp.get('public_source')}"
+                    ),
+                    "source_url": feeds["dpi_fingerprints"]["url"],
+                    "reproduce": f"curl -sS {feeds['dpi_fingerprints']['url']} | shasum -a 256",
+                }
+            )
+        sa = data["source_agreement"]
+        out.append(
+            {
+                "kind": "source_agreement",
+                "claim": (
+                    "Atlas corroboration: agreement_rate_2plus="
+                    f"{sa.get('agreement_rate_2plus')} over {sa.get('n_country_days_total')} country-days, "
+                    f"confirmed corroboration={sa.get('confirmed_corroboration_rate')} "
+                    f"(generated_at={sa.get('generated_at')})"
+                ),
+                "source_url": feeds["source_agreement"]["url"],
+                "reproduce": f"curl -sS {feeds['source_agreement']['url']} | shasum -a 256",
+            }
+        )
+        return out
+
+    claims_a = _sample({k: v["data"] for k, v in feeds.items()})
+    claims_b = _sample({k: v["data_b"] for k, v in feeds.items()})
+    for i, cl in enumerate(claims_a):
+        cl["identical_across_fetches"] = i < len(claims_b) and cl["claim"] == claims_b[i]["claim"]
+    claims = claims_a
+    claims_stable = bool(claims) and all(c["identical_across_fetches"] for c in claims)
+    payload_hashes_stable = all(f["byte_identical_across_fetches"] for f in feeds.values())
+
+    payload = {
+        "schema": "voidly-skeptic-v1",
+        "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "seed": int(seed),
+        "feeds": {
+            k: {
+                "url": v["url"],
+                "bytes": v["bytes"],
+                "sha256_first_fetch": v["sha256_first_fetch"],
+                "sha256_second_fetch": v["sha256_second_fetch"],
+                "byte_identical_across_fetches": v["byte_identical_across_fetches"],
+            }
+            for k, v in feeds.items()
+        },
+        "claims": claims,
+        "claims_identical_across_fetches": claims_stable,
+        "payload_hashes_identical_across_fetches": payload_hashes_stable,
+        "honest_limit": (
+            "Two fetches from one vantage point. Live feeds may re-serialize between fetches; "
+            "what is checked is whether the 3 sampled claims come back identical both times and "
+            "whether the sha256 you get by hand matches the one printed here. Not a certification."
+        ),
+    }
+
+    if args.json:
+        _emit_json(payload)
+        return 0 if claims_stable else 1
+
+    print("Voidly skeptic check — 3 claims, fetched twice, hashed, reproducible by hand")
+    print(f"  checked_at: {payload['checked_at']}  seed: {payload['seed']}")
+    print("-" * 78)
+    for k, v in feeds.items():
+        state = "byte-identical" if v["byte_identical_across_fetches"] else "re-serialized (live feed)"
+        print(f"  {k:<18} {v['bytes']:>7} bytes  sha256(fetch 1) {v['sha256_first_fetch'][:16]}…  {state}")
+    print("-" * 78)
+    for i, cl in enumerate(claims, 1):
+        mark = "ok" if cl["identical_across_fetches"] else "DIFFERS"
+        print(f"  {i}. [{cl['kind']}] ({mark}) {cl['claim']}")
+        print(f"     reproduce: {cl['reproduce']}")
+    print("-" * 78)
+    print(f"  3/3 sampled claims identical across both fetches: {'YES' if claims_stable else 'NO'}")
+    print("  Limit: two fetches from one vantage point; not a certification.")
+    if _cta_allowed():
+        print("")
+        print(SKEPTIC_OFFER_HINT)
+    return 0 if claims_stable else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     sub_common = argparse.ArgumentParser(add_help=False)
     sub_common.add_argument(
@@ -861,6 +1045,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Include the risk-band summary line (the free report always prints it; flag kept for clarity)",
     )
     p_atlas_check.set_defaults(func=_cmd_atlas_check)
+
+    p_skep = sub.add_parser(
+        "skeptic",
+        parents=[sub_common],
+        help="Fetch 3 public Atlas feeds twice, hash them, and print 3 claims you can re-derive with curl + shasum",
+    )
+    p_skep.add_argument("--seed", type=int, help="Sampling seed (default: derived from the live index sha256 so anyone gets the same 3 records)")
+    p_skep.set_defaults(func=_cmd_skeptic)
 
     p_snap = sub.add_parser("snapshot", parents=[sub_common], help="Capture a tamper-evident SHA-256 snapshot of live public observatory data")
     p_snap.add_argument("-o", "--output", required=True, help="Output JSON snapshot file path")
